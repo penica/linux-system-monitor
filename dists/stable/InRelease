@@ -1,0 +1,23 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Linux System Monitor
+Label: Linux System Monitor
+Suite: stable
+Codename: stable
+Date: Wed, 09 Dec 2026 23:24:22 GMT
+Architectures: amd64 arm64
+Components: main
+Acquire-By-Hash: yes
+SHA256:
+ f6d9066ba1e692c342780d156fd855dc7c637a44e7f7975d77eb258bac70fc8c 1716 main/binary-amd64/Packages
+ 17ec584c98a744240312fadbc5d8fc22e1a741f0e49e52325d46738bc0481ec8 898 main/binary-amd64/Packages.gz
+ f6d9066ba1e692c342780d156fd855dc7c637a44e7f7975d77eb258bac70fc8c 1716 main/binary-arm64/Packages
+ 17ec584c98a744240312fadbc5d8fc22e1a741f0e49e52325d46738bc0481ec8 898 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQR2qOHGb0M33sJrZO0X2pFmdo3IcgUCaxnjJgAKCRAX2pFmdo3I
+cvegAP9h97dA7uOOxbxtzZn3A5cUJC4om3lX2P+M5AL4mr+s8AD9FVDl2zli6+CV
+MrmCC4seilwbw9mqW4ECOTe4Bz7Z6wU=
+=JQ/W
+-----END PGP SIGNATURE-----

@@ -1,0 +1,36 @@
+Package: hp-z4-monitor
+Version: 2.0.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.0.0-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.0.0-1_all.deb
+Size: 742
+MD5sum: 091de07aaae83144ca610606cfacc52b
+SHA1: 698123ae4280ce6215735893af4049662466329f
+SHA256: 0a549b89249f65edd03d97736e27452bda3e7c9ed740a5cb1023b1d070461c6f
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
+Package: linux-system-monitor
+Version: 2.0.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.0.0-1_all.deb
+Size: 95230
+MD5sum: ea65623f613f1b5a4c58225ef2ca9c69
+SHA1: 8c6821afa5e28b16a338703f10d308d98a16bbfc
+SHA256: dc67584c53ddb0c77bfa072acfe630dd6d1c8d013ae3093bc8b85524258103df
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
