@@ -1,0 +1,4 @@
+# Set both addresses and configure a local sendmail-compatible MTA to deliver email.
+# Detection, dashboard alerts and history also work with delivery disabled.
+ALERT_TO=
+# ALERT_FROM=monitor@example.org

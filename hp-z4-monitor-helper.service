@@ -1,0 +1,42 @@
+[Unit]
+Description=Linux system monitor telemetry (SMART and GPU process memory)
+Documentation=file:///usr/share/doc/hp-z4-monitor/README.md
+After=local-fs.target
+OnFailure=hp-z4-monitor-notify@%n.service
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /usr/lib/hp-z4-monitor/hp-z4-monitor-helper.py
+RuntimeDirectory=hp-z4-monitor
+RuntimeDirectoryMode=0755
+StateDirectory=hp-z4-monitor
+StateDirectoryMode=0700
+UMask=0022
+Restart=on-failure
+RestartSec=10
+Nice=10
+IOSchedulingClass=idle
+
+# smartctl needs raw device access; reading other users' DRM fdinfo needs ptrace read access.
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN CAP_SYS_PTRACE CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

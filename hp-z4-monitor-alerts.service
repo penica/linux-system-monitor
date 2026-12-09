@@ -1,0 +1,47 @@
+[Unit]
+Description=Linux system monitoring email alerts (once per alert per day)
+Documentation=file:///usr/share/doc/hp-z4-monitor/README.md
+After=network-online.target postfix.service hp-z4-monitor-helper.service
+Wants=hp-z4-monitor-helper.service
+OnFailure=hp-z4-monitor-notify@%n.service
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+EnvironmentFile=-/etc/default/hp-z4-monitor
+Type=simple
+ExecStart=/usr/bin/python3 -I /usr/lib/hp-z4-monitor/hp-z4-monitor-alerts.py
+User=hp-z4-monitor
+Group=hp-z4-monitor
+StateDirectory=hp-z4-monitor-alerts
+StateDirectoryMode=0700
+RuntimeDirectory=hp-z4-monitor-alerts
+RuntimeDirectoryMode=0755
+Restart=on-failure
+RestartSec=30
+Nice=10
+
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

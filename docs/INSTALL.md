@@ -7,29 +7,29 @@ Ubuntu Server 26.04 LTS on amd64 or arm64, systemd and APT are the supported bas
 The one-line installer enrolls the signed stable repository and installs the package:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/penica/hp-z4-monitor/main/install.sh | sudo sh
+curl -fsSL https://raw.githubusercontent.com/penica/linux-system-monitor/main/install.sh | sudo sh
 ```
 
-To review it first, download the script with `curl -fsSLo install-monitor.sh https://raw.githubusercontent.com/penica/hp-z4-monitor/main/install.sh`, inspect it, and run `sudo sh install-monitor.sh`. The archive primary key fingerprint is **A967 4588 4AF3 2278 C173 8FE8 AA70 B8D3 04CC 7D52**. The installer verifies that fingerprint, places the key at `/etc/apt/keyrings/hp-z4-monitor.asc`, and writes `/etc/apt/sources.list.d/hp-z4-monitor.sources` with a repository-specific Signed-By field. The signed stable archive is published on the project's apt branch. Check `apt-cache policy hp-z4-monitor` for the installed and candidate versions.
+To review it first, download the script with `curl -fsSLo install-monitor.sh https://raw.githubusercontent.com/penica/linux-system-monitor/main/install.sh`, inspect it, and run `sudo sh install-monitor.sh`. The archive primary key fingerprint is **8AD1 D5E7 A650 B6AB 1BF4 AD2C 9BA2 D525 1C1F A41D**. The installer verifies that fingerprint, places the key at `/etc/apt/keyrings/linux-system-monitor.asc`, and writes `/etc/apt/sources.list.d/linux-system-monitor.sources` with a repository-specific Signed-By field. The signed stable archive is published on the project's apt branch. Check `apt-cache policy linux-system-monitor` for the installed and candidate versions.
 
 For a standalone installation:
 
 ```sh
-release=https://github.com/penica/hp-z4-monitor/releases/download/v2.0.0
-curl -fLO "$release/hp-z4-monitor_2.0.0-1_all.deb"
+release=https://github.com/penica/linux-system-monitor/releases/download/v2.0.0
+curl -fLO "$release/linux-system-monitor_2.0.0-1_all.deb"
 curl -fLO "$release/SHA256SUMS"
-sha256sum -c SHA256SUMS
-sudo apt install ./hp-z4-monitor_2.0.0-1_all.deb
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./linux-system-monitor_2.0.0-1_all.deb
 ```
 
-Enroll the signed repository for ongoing updates, then use `sudo apt update && sudo apt upgrade`. Normal system update scheduling controls when an upgrade is installed. No separate updater daemon is required.
+The checksum list covers both the primary package and the legacy transition package. For an offline upgrade from 1.1, download the matching hp-z4-monitor transition .deb as well, verify both files and pass both paths to apt install. Enroll the signed repository for ongoing updates, then use `sudo apt update && sudo apt upgrade`. Normal system update scheduling controls when an upgrade is installed. No separate updater daemon is required.
 
 ## HTTPS wizard
 
 1. Choose **Yes** to publish the dashboard. Unattended installs default to loopback. The wizard shows existing sites and which proxy owns ports 80/443. Choose the active proxy, or select Nginx or Caddy and approve installing/starting it. A conflicting listener stops setup. Optional packages install after the original APT transaction releases its lock.
 2. Enter the complete URL with the path, for example `https://workstation.example.org/monitor/`. Configure DNS for your clients. Enter your management LAN/VPN CIDRs. Loopback is retained for verification.
 3. Review the certificate check. It verifies validity dates, DNS SANs and the public/private key match. A wildcard covers one label. Select **existing** to reuse a discovered certificate or **files** to supply PEM fullchain and key paths. Use the ACME choices below for a new certificate.
-4. Check `sudo hp-z4-monitor-web-setup status`. **ready** means the sign-in page, protected API, trusted TLS hostname and backend identity were verified. The timer restores owned Caddy routes after reload and reloads renewed PEM certificates. For failures use `sudo journalctl -u hp-z4-monitor-access.service`, then `sudo hp-z4-monitor-web-setup apply` to retry immediately. Change choices with `sudo dpkg-reconfigure hp-z4-monitor`.
+4. Check `sudo linux-system-monitor-setup status`. **ready** means the sign-in page, protected API, trusted TLS hostname and backend identity were verified. The timer restores owned Caddy routes after reload and reloads renewed PEM certificates. For failures use `sudo journalctl -u hp-z4-monitor-access.service`, then `sudo linux-system-monitor-setup apply` to retry immediately. Change choices with `sudo dpkg-reconfigure linux-system-monitor`.
 
 ### Let's Encrypt HTTP-01
 
@@ -45,7 +45,7 @@ Certbot creates a dedicated lineage named `hp-z4-monitor-<hostname>`. The author
 
 ## Account, browser and recovery
 
-Open the managed HTTPS URL directly. The first operator obtains the claim code with `sudo hp-z4-monitor-web-setup setup-code`, then chooses a password of 12–256 characters. On upgrade from 1.1 the previous generated password is also the claim code. After claim, it cannot sign in. The single administrator manages thresholds, passkeys and API readers. WebAuthn credentials belong to the HTTPS hostname. Turn password sign-in on before moving to another hostname.
+Open the managed HTTPS URL directly. The first operator obtains the claim code with `sudo linux-system-monitor-setup setup-code`, then chooses a password of 12–256 characters. On upgrade from 1.1 the previous generated password is also the claim code. After claim, it cannot sign in. The single administrator manages thresholds, passkeys and API readers. WebAuthn credentials belong to the HTTPS hostname. Turn password sign-in on before moving to another hostname.
 
 In Settings open **Manage sign-in, passkeys and API tokens**. Register a passkey, sign out, test passkey sign-in, then turn off password access if desired. Synced platform passkeys and user-verifying FIDO2 security keys use the same flow. Account changes require a recent login. If a browser cannot use an authenticator it can still use the configured password. For passwordless-only use, enroll a second independent passkey for recovery.
 
@@ -55,7 +55,7 @@ If all methods are lost, run the following on the server as root. This archives 
 sudo systemctl stop hp-z4-monitor-web
 sudo sh -ec 'umask 077; d=$(mktemp -d /root/hp-z4-monitor-account.XXXXXXXX); mv /var/lib/hp-z4-monitor-web/account.sqlite3 "$d/"; echo "$d"'
 sudo systemctl start hp-z4-monitor-web
-sudo hp-z4-monitor-web-setup setup-code
+sudo linux-system-monitor-setup setup-code
 ```
 
 ## Files and services
@@ -79,4 +79,10 @@ Configure the exact NFS export, mount and backup user in /etc/hp-z4-monitor-syst
 
 To restore, stop the monitor services, restore the history and account databases with hp-z4-monitor ownership and private permissions, restore the chosen configuration and secrets, and start the services. Verify a fresh sample, historical data and an authenticated HTTPS login. Retain the matching Debian package with your recovery materials. Existing source installations using units in /etc/systemd/system take precedence over packaged units in /usr/lib/systemd/system. Save and move the old units before converting, and check `systemctl show -p FragmentPath hp-z4-monitor-web`.
 
-To remove only the HTTPS route select **No** in `sudo dpkg-reconfigure hp-z4-monitor`. To remove the application use `sudo apt remove hp-z4-monitor`. Purge also removes packaged configuration and the generated setup secret. Review retained state and ACME renewal material separately. To unsubscribe, remove the project's .sources file and keyring shown above, then run `sudo apt update`.
+To remove only the HTTPS route select **No** in `sudo dpkg-reconfigure linux-system-monitor`. To remove the application use `sudo apt remove linux-system-monitor`. Purge also removes packaged configuration and the generated setup secret. Review retained state and ACME renewal material separately. To unsubscribe, remove the project's .sources file and keyring shown above, then run `sudo apt update`.
+
+## Previous package name
+
+The production package is `linux-system-monitor`. A small transitional `hp-z4-monitor` package lets APT move existing machines to the new package. Managed upgrades keep the existing systemd unit names, loopback port, configuration and data paths. Use `linux-system-monitor` and `sudo linux-system-monitor-setup status` on any machine. The original command names remain available.
+
+On a dedicated host-network Docker Caddy, existing PEMs outside the container must be supplied through an appropriate read-only mount for **files** mode. For **cloudflare-dns**, the provisioner can stream the validated pair into a private, package-owned directory in the container’s /data volume. Cloudflare credentials stay on the host. Certbot DNS renewal keeps an independent executable hook at /var/lib/hp-z4-monitor-acme/dns-hook. To retire that certificate, review the lineage with `sudo certbot certificates`; remove the corresponding renewal and credentials only after confirming all consumers have moved.

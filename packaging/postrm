@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+if [ "$1" = purge ]; then
+    for unit in hp-z4-monitor-access.timer hp-z4-monitor-helper.service hp-z4-monitor-alerts.service hp-z4-monitor-web.service hp-z4-monitor-backup.timer; do
+        deb-systemd-helper purge "$unit" >/dev/null
+    done
+    if [ -e /usr/share/debconf/confmodule ]; then
+        . /usr/share/debconf/confmodule
+        db_purge
+        db_stop
+    fi
+    access=/var/lib/hp-z4-monitor-access
+    if [ ! -e "$access/applied.json" ]; then
+        rm -f "$access/desired.json" "$access/status.json" "$access/lock"
+        rmdir --ignore-fail-on-non-empty "$access" 2>/dev/null || true
+    fi
+    rm -f /etc/hp-z4-monitor-system/web-endpoint.json
+    for name in write-header.conf write.secret; do
+        file=/etc/hp-z4-monitor-web/$name
+        if [ -e "$file" ]; then unlink "$file"; fi
+    done
+fi
+if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System monitor</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-row topbar-identity">
+    <div class="brand">
+      <h1 id="host">System monitor</h1>
+      <span class="meta" id="uptime"></span>
+    </div>
+    <div class="topbar-actions">
+      <span class="meta" id="updated"><span class="state-dot stale"></span>Connecting…</span>
+      <button id="theme" type="button" title="Switch color theme" aria-label="Switch color theme">Theme: auto</button>
+    </div>
+  </div>
+  <div class="topbar-row topbar-controls">
+    <nav class="tabs-nav" role="tablist" aria-label="Subsystems" id="nav">
+      <a role="tab" href="#general" id="tab-general" class="tab-link active" aria-selected="true" aria-controls="general" tabindex="0">
+        <span class="tab-text">General</span>
+        <span class="tab-badge" id="tab-badge-general" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#cpu" id="tab-cpu" class="tab-link" aria-selected="false" aria-controls="cpu" tabindex="-1">
+        <span class="tab-text">CPU</span>
+        <span class="tab-badge" id="tab-badge-cpu" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#cooling" id="tab-cooling" class="tab-link" aria-selected="false" aria-controls="cooling" tabindex="-1">
+        <span class="tab-text">Cooling</span>
+        <span class="tab-badge" id="tab-badge-cooling" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#memory" id="tab-memory" class="tab-link" aria-selected="false" aria-controls="memory" tabindex="-1">
+        <span class="tab-text">Memory</span>
+        <span class="tab-badge" id="tab-badge-memory" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#gpu" id="tab-gpu" class="tab-link" aria-selected="false" aria-controls="gpu" tabindex="-1">
+        <span class="tab-text">GPUs</span>
+        <span class="tab-badge" id="tab-badge-gpu" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#storage" id="tab-storage" class="tab-link" aria-selected="false" aria-controls="storage" tabindex="-1">
+        <span class="tab-text">Storage</span>
+        <span class="tab-badge" id="tab-badge-storage" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#network" id="tab-network" class="tab-link" aria-selected="false" aria-controls="network" tabindex="-1">
+        <span class="tab-text">Network</span>
+        <span class="tab-badge" id="tab-badge-network" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#services" id="tab-services" class="tab-link" aria-selected="false" aria-controls="services" tabindex="-1">
+        <span class="tab-text">Services</span>
+        <span class="tab-badge" id="tab-badge-services" aria-hidden="true"></span>
+      </a>
+      <a role="tab" href="#settings" id="tab-settings" class="tab-link" aria-selected="false" aria-controls="settings" tabindex="-1">
+        <span class="tab-text">Settings</span>
+        <span class="tab-badge" id="tab-badge-settings" aria-hidden="true"></span>
+      </a>
+    </nav>
+    <div class="filters" role="group" aria-label="History range for all charts">
+      <span class="label">History</span>
+      <button type="button" data-range="3600">1 h</button>
+      <button type="button" data-range="21600">6 h</button>
+      <button type="button" data-range="86400">24 h</button>
+      <button type="button" data-range="604800">7 d</button>
+      <button type="button" data-range="2592000">30 d</button>
+      <button type="button" data-range="31536000">1 y</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="general" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-general">
+    <div class="section-head">
+      <h2 id="general-title">General</h2>
+      <span id="general-status"></span>
+      <span id="overview-status" hidden></span>
+      <span id="overview-title" hidden>Overview</span>
+      <span class="section-desc" id="resolution"></span>
+    </div>
+
+    <div class="health-banner" id="health-banner">
+      <div class="health-main">
+        <div class="health-indicator-wrap">
+          <span class="health-pulse" id="health-pulse" aria-hidden="true"></span>
+          <div class="health-text">
+            <h3 class="health-title" id="health-title">Connecting to host…</h3>
+            <p class="health-subtitle" id="health-subtitle">Awaiting live telemetry</p>
+          </div>
+        </div>
+        <div class="health-meta" id="health-meta"></div>
+      </div>
+      <div class="subsystem-strip" id="subsystem-strip" aria-label="Subsystem health status"></div>
+    </div>
+
+    <div class="alerts" id="alerts"><p class="ok-line">Loading…</p></div>
+    <div class="subhead">Subsystem summary</div>
+    <div class="tiles" id="tiles" aria-label="Summary"></div>
+
+    <div class="subhead">Workstation snapshot</div>
+    <div class="panel-row" id="general-panels">
+      <div class="panel">
+        <h3>Host &amp; hardware overview</h3>
+        <table class="summary-table" id="general-hw-table"></table>
+      </div>
+      <div class="panel">
+        <h3>Top active processes</h3>
+        <table id="general-top-table"></table>
+        <p class="note">Combined highest CPU and memory consumers right now.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cpu" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-cpu" hidden>
+    <div class="section-head"><h2 id="cpu-title">CPU</h2><span id="cpu-status"></span>
+      <span class="section-desc" id="cpu-desc"></span></div>
+    <div class="tiles" id="cpu-tiles"></div>
+    <div class="subhead">Now</div>
+    <div class="panel-row">
+      <div class="panel"><h3>Largest processes by CPU</h3><table id="cpu-table"></table>
+        <p class="note">Percent of one core over the last 5 s; a busy multi-threaded process can exceed 100%.</p></div>
+      <div class="panel"><h3>Per-core usage</h3><div class="cores" id="cores"></div></div>
+    </div>
+    <div class="subhead">History</div>
+    <div class="charts" data-group="cpu"></div>
+  </section>
+
+  <section id="cooling" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-cooling" hidden>
+    <div class="section-head"><h2 id="cooling-title">Cooling</h2><span id="cooling-status"></span>
+      <span class="section-desc">Chassis and CPU fans and ambient temperature from the HP firmware sensors</span></div>
+    <div class="tiles" id="cooling-tiles"></div>
+    <div class="subhead">Now</div>
+    <div class="panel"><table id="cooling-table"></table><p class="note" id="cooling-note"></p></div>
+    <div class="subhead">History</div>
+    <div class="charts" data-group="cooling"></div>
+  </section>
+
+  <section id="memory" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-memory" hidden>
+    <div class="section-head"><h2 id="memory-title">Memory</h2><span id="memory-status"></span>
+      <span class="section-desc">RAM, swap, pressure stall information (PSI) and ECC errors</span></div>
+    <div class="tiles" id="memory-tiles"></div>
+    <div class="subhead">Now</div>
+    <div class="panel"><h3>Largest processes by memory</h3><table id="memory-table"></table>
+      <p class="note">The three largest swap users are always listed.</p></div>
+    <div class="panel ecc-panel"><h3>ECC memory errors since boot</h3><table id="ecc-table"></table>
+      <p class="note">From the kernel's EDAC driver. Corrected errors are fixed by ECC; a rising count is an early warning of a failing DIMM. Either kind sends an alert email.</p></div>
+    <div class="subhead">History</div>
+    <div class="charts" data-group="memory"></div>
+  </section>
+
+  <section id="gpu" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-gpu" hidden>
+    <div class="section-head"><h2 id="gpu-title">GPUs</h2><span id="gpu-status"></span>
+      <select id="gpu-select" aria-label="GPU to display" hidden></select>
+      <span class="section-desc" id="gpu-desc"></span></div>
+    <div class="tiles" id="gpu-tiles"></div>
+    <div class="subhead">Now</div>
+    <div class="panel-row">
+      <div class="panel"><h3>Engines</h3><table id="gpu-engines"></table></div>
+      <div class="panel"><h3>Processes using the GPU</h3><table id="gpu-procs"></table><p class="note" id="gpu-note"></p></div>
+    </div>
+    <div class="subhead">History</div>
+    <div class="charts" data-group="gpu"></div>
+  </section>
+
+  <section id="storage" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-storage" hidden>
+    <div class="section-head"><h2 id="storage-title">Storage</h2><span id="storage-status"></span>
+      <span class="section-desc">Filesystems, disk activity and SMART health</span></div>
+    <div class="subhead">Filesystems</div>
+    <div class="panel"><table id="filesystems"></table></div>
+    <div class="charts" data-group="filesystems"></div>
+    <div class="subhead">Disks</div>
+    <div class="panel"><table id="disks"></table><p class="note" id="smart-note"></p></div>
+    <div class="charts" data-group="disks"></div>
+  </section>
+
+  <section id="network" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-network" hidden>
+    <div class="section-head"><h2 id="network-title">Network</h2><span id="network-status"></span>
+      <span class="section-desc">Physical interfaces first; container interfaces are listed but not charted</span></div>
+    <div class="subhead">Now</div>
+    <div class="panel"><table id="network-table"></table></div>
+    <div class="subhead">History</div>
+    <div class="charts" data-group="network"></div>
+  </section>
+
+  <section id="services" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-services" hidden>
+    <div class="section-head"><h2 id="services-title">Services</h2><span id="services-status"></span>
+      <span class="section-desc">Watched systemd units and recent events</span></div>
+    <div class="panel"><div class="services" id="services-list"></div></div>
+    <div class="subhead">Recent events</div>
+    <div class="panel"><table id="events"></table><p class="note" id="events-note"></p></div>
+  </section>
+
+  <section id="settings" class="section tab-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-settings" hidden>
+    <div class="section-head"><h2 id="settings-title">Settings</h2><span id="settings-status"></span>
+      <span class="section-desc">Alert and colour thresholds, used by the alert emails, this page and the alert checks</span></div>
+    <p id="account-link" hidden><a href="account.html">Manage sign-in, passkeys and API tokens</a></p>
+    <p class="note" id="settings-note"></p>
+    <form id="settings-form" class="settings" novalidate>
+      <div class="panel-row">
+        <fieldset class="panel"><legend>Alert emails</legend><div id="settings-alert"></div></fieldset>
+        <fieldset class="panel"><legend>Dashboard colours</legend><div id="settings-display"></div></fieldset>
+      </div>
+      <div class="settings-actions">
+        <button type="submit" id="settings-save">Save changes</button>
+        <button type="button" id="settings-defaults">Fill in defaults</button>
+        <button type="button" id="settings-revert">Discard changes</button>
+        <span id="settings-result" role="status"></span>
+      </div>
+    </form>
+  </section>
+</main>
+<footer>System monitor v@VERSION@ · LAN view from hp-z4-monitor-web, hp-z4-monitor-helper and hp-z4-monitor-alerts. Runbook <code>/usr/share/doc/hp-z4-monitor/README.md</code>. Raw data: <a href="api/status">status</a> · <a href="metrics">metrics</a>.</footer>
+</body>
+</html>

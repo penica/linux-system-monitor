@@ -1,0 +1,9 @@
+Package: hp-z4-monitor
+Version: @VERSION@
+Architecture: all
+Section: oldlibs
+Priority: optional
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= @VERSION@)
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.

@@ -4,6 +4,8 @@ Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the
 
 ## 2.0.0
 
+The 2.0 package is named `linux-system-monitor`. A transitional Debian package preserves upgrades from the previous `hp-z4-monitor` name and existing machines retain their configuration and data paths.
+
 - First public Apache-2.0 release with versioned GitHub assets and a signed APT repository.
 - **Breaking:** managed HTTPS replaces Basic Auth with an HTML setup/sign-in page and secure sessions. Existing generated passwords serve as first-time setup codes. Automated readers migrate to bearer tokens.
 - Added user-selected passwords, browser password changes, passkey enrollment and removal, verified passkey-only sign-in and token revocation.

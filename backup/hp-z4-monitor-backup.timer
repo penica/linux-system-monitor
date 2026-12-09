@@ -1,0 +1,11 @@
+# Installed as /etc/systemd/system/hp-z4-monitor-backup.timer
+[Unit]
+Description=Daily Linux system monitor backup
+
+[Timer]
+OnCalendar=*-*-* 04:40:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

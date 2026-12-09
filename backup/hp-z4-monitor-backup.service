@@ -1,0 +1,14 @@
+[Unit]
+Description=Linux system monitor backup to the configured NFS export
+Documentation=file:///usr/share/doc/hp-z4-monitor/README.md
+Wants=network-online.target
+After=network-online.target
+OnFailure=hp-z4-monitor-notify@%n.service
+
+[Service]
+EnvironmentFile=/etc/hp-z4-monitor-system/backup.conf
+Type=oneshot
+ExecStart=/usr/lib/hp-z4-monitor/backup.sh
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle

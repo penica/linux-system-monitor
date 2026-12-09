@@ -1,0 +1,50 @@
+[Unit]
+Description=Linux system monitor web service (LAN dashboard and history, loopback 8098)
+Documentation=file:///usr/share/doc/hp-z4-monitor/README.md
+After=network.target hp-z4-monitor-helper.service
+Wants=hp-z4-monitor-helper.service
+OnFailure=hp-z4-monitor-notify@%n.service
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /usr/lib/hp-z4-monitor/hp-z4-monitor-web.py
+Environment=BIND=127.0.0.1 PORT=8098
+User=hp-z4-monitor
+Group=hp-z4-monitor
+StateDirectory=hp-z4-monitor-web
+StateDirectoryMode=0700
+RuntimeDirectory=hp-z4-monitor-web
+RuntimeDirectoryMode=0755
+LoadCredential=write-secret:/etc/hp-z4-monitor-web/write.secret
+ReadWritePaths=/etc/hp-z4-monitor
+Restart=on-failure
+RestartSec=10
+Nice=10
+TimeoutStopSec=20
+
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,108 @@
+#!/bin/sh
+set -eu
+. /usr/share/debconf/confmodule
+setup=/usr/sbin/hp-z4-monitor-web-setup
+prefix=hp-z4-monitor
+ask() {
+    db_input critical "$prefix/$1" || true
+    db_go
+    db_get "$prefix/$1"
+}
+initial() {
+    db_get "$prefix/$1"
+    if [ -z "$RET" ]; then db_set "$prefix/$1" "$2"; fi
+}
+preset_select() {
+    db_fget "$prefix/$1" seen
+    if [ "$RET" != true ]; then db_set "$prefix/$1" "$2"; fi
+}
+defaults=$("$setup" wizard-defaults)
+{
+    IFS= read -r summary
+    IFS= read -r sites
+    IFS= read -r suggestion
+    IFS= read -r preferred
+} <<EOF
+$defaults
+EOF
+db_subst "$prefix/web-enable" PROXIES "$summary"
+db_subst "$prefix/web-enable" SITES "$sites"
+db_subst "$prefix/web-enable" URL "$suggestion"
+db_subst "$prefix/proxy" PROXIES "$summary"
+db_subst "$prefix/proxy" PREFERRED "$preferred"
+db_subst "$prefix/url" URL "$suggestion"
+db_subst "$prefix/url" SITES "$sites"
+initial url "$suggestion"
+preset_select proxy "$preferred"
+attempt=0
+while :; do
+    attempt=$((attempt + 1))
+    ask web-enable
+    if [ "$RET" != true ]; then
+        "$setup" deactivate
+        break
+    fi
+    ask proxy
+    proxy=$RET
+    ask url
+    url=$RET
+    ask networks
+    nets=$RET
+    if match=$("$setup" cert-info "$proxy" "$url" 2>&1); then
+        case "$match" in "No valid "*) fallback=letsencrypt-http;; *) fallback=existing;; esac
+        preset_select tls "$fallback"
+        db_subst "$prefix/tls" MATCH "$match"
+        db_subst "$prefix/tls" CHOICE "$fallback"
+        ask tls
+        tls=$RET
+        set -- request --proxy "$proxy" --url "$url" --networks "$nets" --tls "$tls"
+        if [ "$tls" = files ]; then
+            ask cert
+            set -- "$@" --cert "$RET"
+            ask key
+            set -- "$@" --key "$RET"
+        fi
+        need=false
+        case "$summary" in *"$proxy: running"*) ;; *) need=true;; esac
+        if [ "$tls" = cloudflare-dns ] || [ "$tls" = letsencrypt-http ] || { [ "$tls" = automatic ] && [ "$proxy" = nginx ]; }; then
+            ask email
+            set -- "$@" --email "$RET"
+            ask tos
+            if [ "$RET" != true ]; then echo "Certificate request declined." >&2; db_set "$prefix/web-enable" false; "$setup" deactivate; break; fi
+            set -- "$@" --agree-tos
+            if [ "$tls" = cloudflare-dns ]; then
+                ask cf-zone; zone=$RET
+                ask resolvers; resolvers=$RET
+                ask cf-method; key_email=""
+                if [ "$RET" = global-key ]; then ask cf-email; key_email=$RET; fi
+                ask cf-secret; cf_secret=$RET
+                db_set "$prefix/cf-secret" ""
+                db_fset "$prefix/cf-secret" seen false
+                # Both printf and the variable assignment are shell builtins. The secret travels over stdin.
+                printf '%s\n' "$cf_secret" | "$setup" cloudflare-credential --url "$url" --zone "$zone" --resolvers "$resolvers" --key-email "$key_email"
+                unset cf_secret
+                if ! command -v certbot >/dev/null || ! /usr/bin/python3 -I -c 'import dns.resolver' 2>/dev/null; then need=true; fi
+            elif [ "$proxy" = nginx ]; then
+                if ! command -v certbot >/dev/null || [ ! -d /usr/lib/python3/dist-packages/certbot_nginx ]; then need=true; fi
+            fi
+        fi
+        if [ "$need" = true ]; then
+            db_subst "$prefix/install" PROXY "$proxy"
+            ask install
+            if [ "$RET" != true ]; then db_set "$prefix/web-enable" false; "$setup" deactivate; break; fi
+            set -- "$@" --install
+        fi
+        if error=$("$setup" "$@" 2>&1); then break; fi
+    else
+        error=$match
+    fi
+    echo "$error" >&2
+    db_subst "$prefix/problem" ERROR "$error"
+    db_input critical "$prefix/problem" || true
+    db_go
+    # Invalid preseeded values must not loop forever in unattended installs.
+    db_get debconf/frontend
+    if [ "$attempt" -ge 5 ] || [ "${DEBIAN_FRONTEND:-$RET}" = noninteractive ] || [ "$RET" = Noninteractive ]; then exit 1; fi
+    for q in web-enable proxy url networks tls cert key email install; do db_fset "$prefix/$q" seen false; done
+done
+db_stop

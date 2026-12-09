@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+[ "$1" = remove ] || exit 0
+if [ -d /run/systemd/system ]; then
+    deb-systemd-invoke stop hp-z4-monitor-access.timer hp-z4-monitor-access.service
+fi
+if [ -e /var/lib/hp-z4-monitor-access/applied.json ] || [ -e /var/lib/hp-z4-monitor-access/desired.json ]; then
+    /usr/sbin/hp-z4-monitor-web-setup disable
+fi
+if [ -d /run/systemd/system ]; then
+    deb-systemd-invoke stop hp-z4-monitor-backup.timer hp-z4-monitor-backup.service hp-z4-monitor-web.service hp-z4-monitor-alerts.service hp-z4-monitor-helper.service
+fi

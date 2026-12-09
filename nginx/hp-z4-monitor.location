@@ -1,0 +1,20 @@
+# Include inside the intended TLS virtual host.
+location = /monitor { return 301 /monitor/; }
+location = /monitor/api/config {
+    include /etc/hp-z4-monitor-system/nginx-allow.conf;
+    limit_except GET {
+        auth_basic "System monitor settings";
+        auth_basic_user_file /etc/nginx/hp-z4-monitor.htpasswd;
+    }
+    include /etc/hp-z4-monitor-web/write-header.conf;
+    proxy_set_header X-Remote-User $remote_user;
+    proxy_pass http://127.0.0.1:8098/api/config;
+    client_max_body_size 16k;
+}
+location /monitor/ {
+    include /etc/hp-z4-monitor-system/nginx-allow.conf;
+    proxy_set_header X-Monitor-Write "";
+    proxy_set_header X-Remote-User "";
+    proxy_http_version 1.1;
+    proxy_pass http://127.0.0.1:8098/;
+}

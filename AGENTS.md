@@ -1,4 +1,4 @@
-# HP Z4 Monitor
+# Linux System Monitor
 The project owns the installable system monitor, its terminal and web interfaces, telemetry helper, alerts, HTTPS setup and optional backup. Keep machine-specific information, credentials, history and production configurations outside the repository.
 
 Use Semantic Versioning 2.0.0. Version tags use vMAJOR.MINOR.PATCH. Ubuntu package versions append a Debian packaging revision. Keep the release, package metadata, installation instructions and checksums consistent.

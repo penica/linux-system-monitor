@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System monitor · Account</title><link rel="stylesheet" href="account.css"><script defer src="account.js"></script></head>
+<body><main id="monitor-account"><header><a href="./">System monitor</a><small>v@VERSION@</small></header>
+<h1>Sign-in and API access</h1><p id="message" role="status"></p><button id="logout" type="button">Sign out</button>
+<section><h2>Password</h2><form id="change"><label>New password<input type="password" name="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+<label>Confirm password<input type="password" name="confirm" autocomplete="new-password" required></label><button>Save password</button></form>
+<button id="password-off" type="button" hidden>Turn off password sign-in</button></section>
+<section><h2>Passkeys</h2><ul id="keys"></ul><label>Passkey name<input id="key-name" maxlength="80" placeholder="MacBook or security key"></label>
+<button id="add-key" type="button" disabled>Add passkey</button></section>
+<section><h2>Read-only API tokens</h2><ul id="tokens"></ul><form id="new-token"><label>Token name<input name="name" maxlength="80" required></label><button>Create token</button></form>
+<div id="token-result" hidden><label>Copy this token now<input id="token-value" readonly autocomplete="off"></label><button id="dismiss" type="button">Dismiss</button></div></section>
+</main></body></html>

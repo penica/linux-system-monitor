@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+if [ "${1:-}" = --check ]; then
+    cd "$(dirname "$(readlink -f "$0")")"
+    python3 -I -m unittest discover -s tests
+    exec python3 build-deb.py
+fi
+[ "$#" = 0 ] || { echo "Usage: install.sh [--check]" >&2; exit 2; }
+[ "$(id -u)" = 0 ] || { echo "Run the installer with sudo sh." >&2; exit 1; }
+case "$(dpkg --print-architecture)" in amd64|arm64) ;; *) echo "Unsupported APT architecture" >&2; exit 1;; esac
+command -v curl >/dev/null || { echo "Install curl and ca-certificates first." >&2; exit 1; }
+if ! command -v gpg >/dev/null; then apt-get update; apt-get -y install gpg; fi
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+base=https://raw.githubusercontent.com/penica/linux-system-monitor
+curl --proto '=https' -fsSL --retry 3 "$base/main/packaging/apt/archive-key.asc" -o "$tmp/key.asc"
+fingerprint=$(gpg --no-options --homedir "$tmp" --batch --show-keys --with-colons "$tmp/key.asc" | awk -F: '$1=="pub"{n++} $1=="fpr" && !fp{fp=$10} END{if(n==1) print fp}')
+[ "$fingerprint" = 8AD1D5E7A650B6AB1BF4AD2C9BA2D5251C1FA41D ] || { echo "Unexpected archive signing key." >&2; exit 1; }
+install -d -m 755 /etc/apt/keyrings /etc/apt/sources.list.d
+install -m 644 "$tmp/key.asc" /etc/apt/keyrings/linux-system-monitor.asc
+cat > "$tmp/monitor.sources" <<EOF
+Types: deb
+URIs: $base/apt
+Suites: stable
+Components: main
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/linux-system-monitor.asc
+EOF
+install -m644 "$tmp/monitor.sources" /etc/apt/sources.list.d/linux-system-monitor.sources
+apt-get update -o APT::Update::Error-Mode=any
+if ( : </dev/tty ) 2>/dev/null; then
+    apt-get install -y linux-system-monitor </dev/tty
+else
+    apt-get install -y linux-system-monitor </dev/null
+fi

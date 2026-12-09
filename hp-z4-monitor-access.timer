@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify the Linux system monitor HTTPS route after boot and proxy reloads
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

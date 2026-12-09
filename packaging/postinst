@@ -1,0 +1,72 @@
+#!/bin/sh
+set -eu
+case "$1" in configure|reconfigure) ;; *) exit 0;; esac
+. /usr/share/debconf/confmodule
+getent group hp-z4-monitor >/dev/null || addgroup --system hp-z4-monitor
+getent passwd hp-z4-monitor >/dev/null || adduser --system --ingroup hp-z4-monitor --no-create-home --home /nonexistent hp-z4-monitor
+install -d -o hp-z4-monitor -g hp-z4-monitor -m 0755 /etc/hp-z4-monitor
+install -d -o root -g root -m 0700 /etc/hp-z4-monitor-web
+python3 -I - <<'PY'
+import os
+from pathlib import Path
+import re
+import secrets
+import tempfile
+folder = Path('/etc/hp-z4-monitor-web')
+secret = folder/'write.secret'
+def store(path, text):
+    fd, temp = tempfile.mkstemp(dir=folder)
+    with os.fdopen(fd, 'w') as stream:
+        stream.write(text)
+    os.replace(temp, path)
+if not secret.exists():
+    store(secret, secrets.token_urlsafe(32) + '\n')
+key = secret.read_text().strip()
+if not re.fullmatch(r'[A-Za-z0-9_-]{16,256}', key):
+    raise SystemExit('Existing monitor write.secret has an unexpected format')
+store(folder/'write-header.conf', 'proxy_set_header X-Monitor-Write "' + key + '";\n')
+PY
+for unit in hp-z4-monitor-helper.service hp-z4-monitor-alerts.service hp-z4-monitor-web.service; do
+    if deb-systemd-helper --quiet was-enabled "$unit"; then
+        deb-systemd-helper enable "$unit" >/dev/null
+    else
+        deb-systemd-helper update-state "$unit" >/dev/null
+    fi
+done
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    action=start
+    if [ -n "${2:-}" ] || systemctl is-active --quiet hp-z4-monitor-web; then action=restart; fi
+    deb-systemd-invoke "$action" hp-z4-monitor-helper.service hp-z4-monitor-alerts.service hp-z4-monitor-web.service
+fi
+
+/usr/lib/hp-z4-monitor/web-configure
+timer=hp-z4-monitor-access.timer
+access=/var/lib/hp-z4-monitor-access
+if [ -f "$access/desired.json" ]; then
+    deb-systemd-helper enable "$timer" >/dev/null
+    if [ -d /run/systemd/system ]; then
+        deb-systemd-invoke start "$timer"
+        if systemctl is-active --quiet "$timer"; then
+            if python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["install"] else 1)' "$access/desired.json"; then
+                # APT work must be able to acquire the outer install transaction's lock.
+                systemctl --no-block start hp-z4-monitor-access.service
+            else
+                systemctl start hp-z4-monitor-access.service || echo "HTTPS setup needs attention." >&2
+            fi
+        fi
+    fi
+    /usr/sbin/hp-z4-monitor-web-setup status
+    echo "Check sudo linux-system-monitor-setup status. Retry with sudo linux-system-monitor-setup apply."
+    echo "First visit: choose your own password using sudo linux-system-monitor-setup setup-code."
+else
+    if [ ! -d /run/systemd/system ] && [ -f "$access/applied.json" ]; then
+        deb-systemd-helper enable "$timer" >/dev/null
+    else
+        deb-systemd-helper disable "$timer" >/dev/null
+        if [ -d /run/systemd/system ]; then
+            deb-systemd-invoke stop "$timer"
+            if [ -f "$access/applied.json" ]; then /usr/sbin/hp-z4-monitor-web-setup disable; fi
+        fi
+    fi
+fi

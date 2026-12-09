@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System monitor · Sign in</title><link rel="stylesheet" href="account.css"><script defer src="account.js"></script></head>
+<body><main id="monitor-signin"><header><span>System monitor</span><small>v@VERSION@</small></header>
+<h1 id="page-title">Sign in</h1><p id="message" role="status">Loading sign-in options…</p>
+<noscript>Enable JavaScript to sign in to the dashboard.</noscript>
+<form id="claim" hidden><label>First-time setup code<input name="code" type="password" autocomplete="off" required></label>
+<p>On the server, run <code>sudo linux-system-monitor-setup setup-code</code> to get the code.</p>
+<label>Choose a password<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+<label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required></label><button>Create account</button></form>
+<form id="login" hidden><input type="hidden" name="username" value="monitor" autocomplete="username">
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<button type="button" id="use-key" hidden disabled>Sign in with a passkey</button>
+</main></body></html>
