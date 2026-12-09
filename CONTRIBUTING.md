@@ -1,0 +1,20 @@
+# Contributing
+
+Open an issue for a reproducible problem or proposed change. Include the distribution, package version, proxy mode and redacted steps. Keep credentials, private keys, production hostnames, raw host captures and personal data out of issues and fixtures. Contributions are licensed under Apache-2.0.
+
+Create a branch from main and open a pull request. Describe the user-visible behavior and the checks you ran. Preserve existing API contracts across compatible releases. Update the changelog, API reference and installation guide when their contracts change. Use fixtures for provider and authenticator tests.
+
+On Ubuntu 26.04 install git, python3, python3-fido2, python3-dnspython, dpkg-dev and nodejs, then run:
+
+```sh
+./install.sh --check
+node --check web/app.js
+node --check web/account.js
+bash -n backup/hp-z4-monitor-backup.sh
+```
+
+Rehearse lifecycle or HTTPS changes on a disposable systemd machine. Exercise a first install, an upgrade, both proxy types where affected, loss and restoration of the route, and removal. For account changes test a fresh browser session, passkey enrollment and login, revocation and last-method protection.
+
+## Releases
+
+Maintain VERSION, the upstream portion of packaging/control, OpenAPI info.version, CHANGELOG.md and docs/releases/vVERSION.md together. Use a major version for incompatible API/authentication changes, a minor version for compatible features and a patch for compatible fixes. Tag the reviewed commit with vVERSION and push the tag. The release workflow tests and builds the package, signs the APT index with the repository-specific signing subkey, updates the apt branch and publishes the .deb and SHA256SUMS on GitHub Releases. Key rollover requires publishing the new public key and updating the pinned installer fingerprint. Keep the primary secret key under separate administrator custody.

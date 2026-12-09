@@ -1,0 +1,43 @@
+# HP Z4 Monitor
+
+A terminal and web dashboard for Linux workstations. Monitor CPU, memory, processes, disks, network interfaces, systemd services, Intel Xe GPUs and NVIDIA GPUs. The dashboard keeps historical measurements and can send alert email through a configured local MTA.
+
+## Install on Ubuntu 26.04 LTS
+
+On amd64 or arm64, run the following command on the workstation. It installs the project’s scoped APT signing key and repository, then starts the package installer.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/penica/hp-z4-monitor/main/install.sh | sudo sh
+```
+
+Future releases arrive through the normal APT commands:
+
+```sh
+sudo apt update
+sudo apt upgrade
+```
+
+For a one-time installation, download the versioned Debian package and SHA256SUMS from the release, check the hash and install the local file. The bootstrap command above also enrolls existing local-package installations in updates. [Latest release and downloads](https://github.com/penica/hp-z4-monitor/releases/latest) · [Manual source enrollment and fingerprint](docs/INSTALL.md)
+
+## Open the monitor
+
+- **Terminal:** run `hp-z4-monitor`.
+- **Local dashboard:** open `http://127.0.0.1:8098/`.
+- **HTTPS dashboard:** choose **Yes** when the installer offers web access. It lists existing sites, detects Nginx or Caddy and offers to install or start your choice when needed. Enter a URL such as `https://workstation.example.org/monitor/` and the client networks that may access it.
+- **Certificates:** reuse a matching certificate, supply PEM files, request Let's Encrypt over HTTP-01, or use Cloudflare DNS-01 for a private or split-DNS host. DNS-01 checks public TXT visibility with independent external resolvers.
+- **First login:** open the HTTPS URL. Run `sudo hp-z4-monitor-web-setup setup-code` on the workstation and enter the code to choose your own password. In **Settings → Manage sign-in, passkeys and API tokens**, register a platform passkey or hardware FIDO2 key. Sign in with a passkey once to enable passwordless-only access.
+- **Upgrade from 1.1:** keep the existing URL and certificate. The old generated password doubles as the first-time setup code. Replace Basic Auth integrations with read-only bearer tokens.
+
+Check deployment with `sudo hp-z4-monitor-web-setup status`. Change HTTPS settings with `sudo dpkg-reconfigure hp-z4-monitor`.
+
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Installation and operations](docs/INSTALL.md) | Requirements, files, proxy and ACME setup, credential recovery, backups, upgrades and removal |
+| [API reference](docs/API.md) · [OpenAPI 3.1](web/openapi.json) | Endpoints, authentication, examples, units and errors |
+| [Code overview](docs/ARCHITECTURE.md) | Services, privilege boundaries and data flow |
+| [Contributing](CONTRIBUTING.md) | Development, testing and release process |
+| [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) | Released changes and planned validation |
+
+Licensed under [Apache-2.0](LICENSE).

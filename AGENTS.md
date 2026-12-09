@@ -1,0 +1,14 @@
+# HP Z4 Monitor
+The project owns the installable system monitor, its terminal and web interfaces, telemetry helper, alerts, HTTPS setup and optional backup. Keep machine-specific information, credentials, history and production configurations outside the repository.
+
+Use Semantic Versioning 2.0.0. Version tags use vMAJOR.MINOR.PATCH. Ubuntu package versions append a Debian packaging revision. Keep the release, package metadata, installation instructions and checksums consistent.
+
+The web service runs unprivileged on loopback. Managed HTTPS uses an administrator-claimed account with a user-selected password and optional FIDO2 passkeys. Preserve the client-network restrictions and the standalone local dashboard. Use an established WebAuthn verifier. Check both upgrade and first-time setup and protect the final usable sign-in method.
+
+Run the checks in CONTRIBUTING.md before release. Publish the tested .deb and SHA256SUMS as GitHub Release assets. Keep the public README, operations guide and code description current.
+
+Use the coder pane for integration and releases, the designer pane for assigned UI work, and the planner pane for advice on the roadmap and future features. Record inter-pane requests and replies in the private coordination log. Keep the public changelog, dashboard version and API documentation aligned with the release.
+
+## Child DOX Index
+
+The root owns the application, packaging, tests and documentation.

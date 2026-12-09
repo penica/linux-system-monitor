@@ -1,0 +1,19 @@
+# Changelog
+
+Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
+
+## 2.0.0
+
+- First public Apache-2.0 release with versioned GitHub assets and a signed APT repository.
+- **Breaking:** managed HTTPS replaces Basic Auth with an HTML setup/sign-in page and secure sessions. Existing generated passwords serve as first-time setup codes. Automated readers migrate to bearer tokens.
+- Added user-selected passwords, browser password changes, passkey enrollment and removal, verified passkey-only sign-in and token revocation.
+- Added visible application version, version API, API reference and OpenAPI 3.1 contract.
+- Added explicit Let's Encrypt HTTP-01 and Cloudflare DNS-01 choices, contact and consent collection, external TXT verification and renewal hooks.
+
+## 1.1.0 — previous local distribution
+
+- Added optional managed HTTPS installation for Nginx and Caddy, existing certificate discovery and route verification.
+
+## 1.0.0 — previous local distribution
+
+- Packaged the terminal and web dashboards, telemetry helper, alerts, optional backups and Intel/NVIDIA monitoring for Ubuntu.
