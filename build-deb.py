@@ -115,10 +115,12 @@ def build(root):
 
 
 if __name__ == "__main__":
+    os.umask(0o022)
     with tempfile.TemporaryDirectory() as work:
         build(Path(work))
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
+        root.chmod(0o755)
         debian = root / "DEBIAN"
         debian.mkdir(mode=0o755)
         (debian / "control").write_text(

@@ -46,7 +46,7 @@ const pass = require("node:crypto").randomBytes(18).toString("hex");
     await page.locator("#claim [name=confirm]").fill(pass);
     await page.locator("#claim button").click();
     await page.waitForSelector("#host");
-    assert.match(await page.locator("footer").innerText(), /2\.0\.0/);
+    assert.match(await page.locator("footer").innerText(), /v\d+\.\d+\.\d+/);
     await page.locator('#tab-general[aria-selected="true"]').waitFor();
     await page.getByRole("tab", { name: /GPU/i }).click();
     await page.locator("#gpu:visible").waitFor();

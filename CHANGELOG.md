@@ -2,6 +2,10 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
+## 2.0.1
+
+- Normalize the Debian package build umask and compatibility package root mode. Builds from different shell umasks now produce identical release assets.
+
 ## 2.0.0
 
 The 2.0 package is named `linux-system-monitor`. A transitional Debian package preserves upgrades from the previous `hp-z4-monitor` name and existing machines retain their configuration and data paths.
