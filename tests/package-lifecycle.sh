@@ -142,4 +142,5 @@ else
     timeout --kill-after=5s 180s script -qec \
         'bash -mo pipefail -c "cat ./install.sh | sudo -n --preserve-env=DEBIAN_FRONTEND sh"' /dev/null
     [[ $(dpkg-query -W -f='${Status}' linux-system-monitor) == "install ok installed" ]]
+    grep -Eq '^Commandline: apt-get .*Dpkg::Use-Pty=0 .*linux-system-monitor$' /var/log/apt/history.log
 fi
