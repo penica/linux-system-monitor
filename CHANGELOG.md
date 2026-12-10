@@ -2,6 +2,10 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
+## Unreleased
+
+- Fixed the online installer leaving APT suspended during a piped installation under sudo when APT flushed input or restored the terminal. The fix also covers installation of the GnuPG prerequisite.
+
 ## 2.3.1
 
 - Show the CPU temperature alert state next to the fan-control reading on Tctl-only hosts, including how to enable the alert in Settings.

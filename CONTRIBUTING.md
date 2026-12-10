@@ -19,7 +19,7 @@ The scrape tests run `promtool check metrics` on CPU-only, Intel, mixed-GPU and 
 
 ## Package lifecycle CI
 
-Every pull request, push to main and release tag runs two independent jobs on fresh GitHub-hosted Ubuntu 26.04 systemd VMs. The fresh job installs, starts, removes and purges the candidate. The upgrade job starts from the highest strictly older package in the signed public archive, installs the transition package, verifies an existing history point after upgrade, and checks the same removal contracts. When a PR keeps the current version, the baseline is the release before that version. Each job tests the exact package artifacts using a local APT archive and a disposable signing key. Both jobs must pass for publication. The release key is used only in the publishing job.
+Every pull request, push to main and release tag runs two independent jobs on fresh GitHub-hosted Ubuntu 26.04 systemd VMs. The fresh job installs, starts, removes and purges the candidate. The upgrade job starts from the highest strictly older package in the signed public archive, installs the transition package, verifies an existing history point after upgrade, and checks the same removal contracts. When a PR keeps the current version, the baseline is the release before that version. Each job tests the exact package artifacts using a local APT archive and a disposable signing key. After purge, the fresh job also runs the checkout’s piped bootstrap under sudo in a terminal and verifies installation from the public signed archive. Both jobs must pass for publication. The release key is used only in the publishing job.
 
 ## Releases
 
