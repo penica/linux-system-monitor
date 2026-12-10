@@ -1,0 +1,35 @@
+[Unit]
+Description=Linux System Monitor alert webhook sender
+After=network.target
+ConditionPathExists=/etc/linux-system-monitor/webhook.enabled
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I /usr/lib/hp-z4-monitor/monitor_webhook.py serve
+User=hp-z4-monitor-hook
+Group=hp-z4-monitor-hook
+LoadCredential=destination:/etc/linux-system-monitor/webhook.json
+RuntimeDirectory=hp-z4-monitor-webhook
+RuntimeDirectoryMode=0755
+ReadWritePaths=/var/lib/hp-z4-monitor-webhook
+UMask=0007
+Restart=on-failure
+RestartSec=10
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+RestrictNamespaces=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

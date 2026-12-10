@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Linux System Monitor",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "license": {
       "name": "Apache-2.0",
       "identifier": "Apache-2.0"
@@ -88,6 +88,14 @@
                     "errors": {
                       "type": "object",
                       "additionalProperties": true
+                    },
+                    "alerts": {
+                      "type": "object",
+                      "properties": {
+                        "webhook": {
+                          "$ref": "#/components/schemas/WebhookStatus"
+                        }
+                      }
                     }
                   }
                 }
@@ -2227,6 +2235,69 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "__Secure-hpz4-session"
+      }
+    },
+    "schemas": {
+      "WebhookStatus": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "sender_active": {
+            "type": "boolean"
+          },
+          "last_success": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Unix seconds"
+          },
+          "last_failure": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Unix seconds"
+          },
+          "failing_since": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Unix seconds"
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sanitized delivery error"
+          },
+          "pending": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dropped": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "configured",
+          "enabled",
+          "sender_active",
+          "last_success",
+          "last_failure",
+          "failing_since",
+          "last_error",
+          "pending",
+          "dropped"
+        ]
       }
     }
   }

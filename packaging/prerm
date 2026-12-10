@@ -8,5 +8,7 @@ if [ -e /var/lib/hp-z4-monitor-access/applied.json ] || [ -e /var/lib/hp-z4-moni
     /usr/sbin/hp-z4-monitor-web-setup disable
 fi
 if [ -d /run/systemd/system ]; then
+    deb-systemd-invoke stop hp-z4-monitor-webhook.service
+    systemctl disable hp-z4-monitor-webhook.service >/dev/null
     deb-systemd-invoke stop hp-z4-monitor-backup.timer hp-z4-monitor-backup.service hp-z4-monitor-web.service hp-z4-monitor-alerts.service hp-z4-monitor-helper.service
 fi

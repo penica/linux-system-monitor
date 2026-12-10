@@ -46,6 +46,8 @@ def build(root):
     for script in (
         "monitor_auth.py",
         "monitor_prometheus.py",
+        "monitor_hook_queue.py",
+        "monitor_webhook.py",
         "monitor_access.py",
         "monitor_access_common.py",
         "monitor_access_nginx.py",
@@ -54,10 +56,11 @@ def build(root):
         install(
             script,
             "usr/lib/hp-z4-monitor/" + script,
-            0o755 if script == "monitor_access.py" else 0o644,
+            0o755 if script in ("monitor_access.py", "monitor_webhook.py") else 0o644,
         )
     (root / "usr/sbin").mkdir()
     (root / "usr/sbin/hp-z4-monitor-web-setup").symlink_to("../lib/hp-z4-monitor/monitor_access.py")
+    (root / "usr/sbin/linux-system-monitor-webhook").symlink_to("../lib/hp-z4-monitor/monitor_webhook.py")
     install("packaging/web-configure", "usr/lib/hp-z4-monitor/web-configure", 0o755)
     (root / "usr/bin").mkdir()
     (root / "usr/bin/hp-z4-monitor").symlink_to("../lib/hp-z4-monitor/system-monitor.py")
@@ -91,7 +94,7 @@ def build(root):
         "system/hp-wmi-sensors.conf", "usr/share/doc/hp-z4-monitor/examples/hp-wmi-sensors.conf"
     )
     install("README.md", "usr/share/doc/hp-z4-monitor/README.md")
-    for doc in ("CHANGELOG.md", "docs/API.md", "docs/INSTALL.md", "docs/ARCHITECTURE.md"):
+    for doc in ("CHANGELOG.md", "docs/API.md", "docs/INSTALL.md", "docs/ARCHITECTURE.md", "docs/WEBHOOK.md", "docs/PROMETHEUS.md", "docs/webhook.schema.json"):
         install(doc, "usr/share/doc/hp-z4-monitor/" + doc)
     for script in ("control", "templates", "postinst", "prerm", "postrm"):
         install(

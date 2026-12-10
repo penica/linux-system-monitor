@@ -45,8 +45,13 @@ verify_removal() {
     for unit in "${units[@]}"; do
         if systemctl is-active --quiet "$unit"; then echo "$unit still active after remove"; exit 1; fi
     done
+    if systemctl is-active --quiet hp-z4-monitor-webhook; then echo "Webhook still active"; exit 1; fi
+    if [[ $leg == fresh ]]; then sudo test -f /etc/linux-system-monitor/webhook.json; fi
     sudo test -f /etc/hp-z4-monitor-web/write.secret
     apt_get purge -y "$@"
+    sudo test ! -e /etc/linux-system-monitor/webhook.json
+    sudo test ! -e /var/lib/hp-z4-monitor-webhook
+    sudo test ! -e /etc/linux-system-monitor/webhook.enabled
     sudo test ! -e /etc/hp-z4-monitor-web/write.secret
     sudo test -s /var/lib/hp-z4-monitor-web/history.sqlite3
     for unit in "${units[@]}"; do
@@ -115,6 +120,12 @@ curl -fsS --retry 8 --retry-all-errors --retry-delay 1 "$base/metrics/prometheus
 promtool check metrics < "$tmp/native.prom"
 grep -Fqx "sysmon_build_info{version=\"$version\"} 1" "$tmp/native.prom"
 curl -fsS "$base/metrics" | grep '^# TYPE hp_z4_monitor gauge$'
+if systemctl is-active --quiet hp-z4-monitor-webhook || systemctl is-enabled --quiet hp-z4-monitor-webhook; then
+    echo "Webhook unexpectedly active or enabled on an unconfigured installation."
+    exit 1
+fi
+curl -fsS "$base/api/status" | jq -e '.alerts.webhook.enabled == false'
+if [[ $leg == fresh ]]; then python3 tests/webhook-lifecycle.py; fi
 if [[ $leg == upgrade ]]; then
     curl -fsS "$history_url" | jq -e --argjson ts "$history_ts" '.series["cpu.total"] | any(.[][0]; . == $ts)'
     verify_removal hp-z4-monitor linux-system-monitor

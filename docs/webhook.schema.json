@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux System Monitor webhook event",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "monitor_version",
+    "event_id",
+    "occurrence_id",
+    "type",
+    "key",
+    "message",
+    "host",
+    "text",
+    "since",
+    "time",
+    "reminder"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "monitor_version": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "occurrence_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "enum": [
+        "alert",
+        "resolved",
+        "heartbeat",
+        "unit_failed",
+        "test"
+      ]
+    },
+    "key": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "host": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "since": {
+      "type": "number"
+    },
+    "time": {
+      "type": "number"
+    },
+    "reminder": {
+      "type": "boolean"
+    }
+  }
+}
