@@ -19,6 +19,8 @@ Webhook producers and email are independent. Keep destination credentials with t
 
 CPU thermal consumers share the hwmon selector. Preserve measured package/die series separately from AMD fan-control readings. Show whether an alert is active beside a control-only CPU reading. Test single-device, multi-device, control-only and missing-sensor behavior through the status, alert and metrics paths.
 
+For firmware cooling, match the HP numeric WMI interface on install, upgrade and boot. Honor module blacklists and avoid probing unrelated hardware. Keep hardware detection in the host packaging and read sensor values through unprivileged hwmon.
+
 ## Child DOX Index
 
 The root owns the application, packaging, tests and documentation.

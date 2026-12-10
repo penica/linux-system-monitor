@@ -3,7 +3,7 @@
 | Component | Responsibility |
 | --- | --- |
 | `system-monitor.py` | Interactive terminal dashboard installed as linux-system-monitor. |
-| `linux_system_monitor_collect.py`, `linux_system_monitor_nvidia.py` | Shared sensors and GPU sampling. The CPU temperature reader selects physical and control readings for each hwmon device on every sample. Alerts, both dashboards, history and metrics consume that selection. NVIDIA devices are tracked by UUID. |
+| `linux_system_monitor_collect.py`, `linux_system_monitor_nvidia.py` | Shared sensors and GPU sampling. Each sample discovers HP firmware cooling channels exposed by hwmon so later driver activation is visible. The CPU temperature reader selects physical and control readings for each hwmon device on every sample. Alerts, both dashboards, history and metrics consume that selection. NVIDIA devices are tracked by UUID. |
 | `linux-system-monitor-helper.py` | Privileged telemetry collector. Validates the explicit SMART drive allowlist. Serves sampled state through runtime files. |
 | `linux-system-monitor-web.py` | Unprivileged loopback HTTP service, sampling, SQLite history tiers, static assets and telemetry API. |
 | `monitor_prometheus.py` | Renders one completed sampler snapshot for Prometheus. Scrapes read cached measurements and report their freshness. |

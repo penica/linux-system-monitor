@@ -426,7 +426,7 @@ def snapshot(sources):
     gpu_sensors_now = {name: sensor(path) for name, path in gpu_paths.items()}
     clocks = {name: sensor(path) for name, path in sources["clocks"].items()}
     hp = [(kind, label, sensor(value), read(fault) == "1")
-          for kind, label, value, fault in sources.get("hp_sensors", ())]
+          for kind, label, value, fault in hp_sensor_paths()]
     return {"time": time.monotonic(), "cpu": cpu, "memory": memory, "disks": disks,
             "network": network_counters(), "pressure": pressure(),
             "cpu_temperatures": temperatures, "cpu_frequency": cpu_frequency,
@@ -448,9 +448,9 @@ def cpu_load(current, previous):
     return None
 
 
-def hp_sensor_paths():
+def hp_sensor_paths(hwmon_root=Path("/sys/class/hwmon")):
     """HP firmware sensors from the hp-wmi-sensors driver: (kind, label, input, fault)."""
-    for hwmon in Path("/sys/class/hwmon").glob("hwmon*"):
+    for hwmon in hwmon_root.glob("hwmon*"):
         if read(hwmon / "name") == "hp_wmi_sensors":
             found = []
             for label_file in sorted(hwmon.glob("*_label")):
@@ -521,7 +521,6 @@ def build_sources(device):
     return {
         "cpufreq": sorted(Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpufreq/scaling_cur_freq")),
         "gpu_sensors": gpu_sensors(device),
-        "hp_sensors": hp_sensor_paths(),
         "clocks": {path.parents[1].name.upper(): path
                    for path in sorted(device.glob("tile*/gt*/freq0/act_freq"))} if device else {},
     }

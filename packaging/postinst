@@ -2,6 +2,18 @@
 set -eu
 case "$1" in configure|reconfigure) ;; *) exit 0;; esac
 . /usr/share/debconf/confmodule
+# udev handles future device-add events via the packaged kmod alias. The WMI
+# device can already exist when dpkg configures a running host.
+if [ -d /run/systemd/system ] && ! systemd-detect-virt --quiet --container && ! systemd-detect-virt --quiet --chroot; then
+    for device in /sys/bus/wmi/devices/8F1F6435-9F42-42C8-BADC-0E9424F20C9A*/modalias; do
+        [ -r "$device" ] && [ ! -L "${device%/modalias}/driver" ] || continue
+        read -r sensor_alias < "$device" || continue
+        if ! modprobe --use-blacklist "$sensor_alias"; then
+            echo "HP firmware cooling sensors could not be activated. Check modinfo hp_wmi_sensors for the running kernel." >&2
+        fi
+        break
+    done
+fi
 getent group linux-system-monitor >/dev/null || addgroup --system linux-system-monitor
 getent passwd linux-system-monitor >/dev/null || adduser --system --ingroup linux-system-monitor --no-create-home --home /nonexistent linux-system-monitor
 getent group linux-system-monitor-hook >/dev/null || addgroup --system linux-system-monitor-hook

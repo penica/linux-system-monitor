@@ -19,7 +19,7 @@ The scrape tests run `promtool check metrics` on CPU-only, Intel, mixed-GPU and 
 
 ## Package lifecycle CI
 
-Package CI exercises fresh installation and ordinary APT upgrades from the signed 2.0.0, 2.3.1 and 3.0.0 packages in disposable systemd VMs. Test both installed-package combinations, both managed proxies, an existing certificate, password and token, history, a configured threshold, unit state, removal and purge. Use a locally signed archive for the candidate. Keep stable and v3 signed, retain immutable historical pool files and test the piped bootstrap under sudo.
+Package CI exercises fresh installation and ordinary APT upgrades from the signed 2.0.0, 2.3.1 and 3.0.1 packages in disposable systemd VMs. Test both installed-package combinations, both managed proxies, an existing certificate, password and token, history, a configured threshold, unit state, removal and purge. Use a locally signed archive for the candidate. Keep stable and v3 signed, retain immutable historical pool files and test the piped bootstrap under sudo.
 
 ## Releases
 

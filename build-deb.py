@@ -92,6 +92,7 @@ def build(root):
     install(
         "system/hp-wmi-sensors.conf", "usr/share/doc/linux-system-monitor/examples/hp-wmi-sensors.conf"
     )
+    install("system/linux-system-monitor-hwmon.conf", "usr/lib/modprobe.d/linux-system-monitor-hwmon.conf")
     install("README.md", "usr/share/doc/linux-system-monitor/README.md")
     for doc in ("CHANGELOG.md", "docs/API.md", "docs/INSTALL.md", "docs/UPGRADE.md", "docs/ARCHITECTURE.md", "docs/WEBHOOK.md", "docs/PROMETHEUS.md", "docs/webhook.schema.json"):
         install(doc, "usr/share/doc/linux-system-monitor/" + doc)

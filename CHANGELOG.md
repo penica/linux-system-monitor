@@ -2,6 +2,10 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
+## 3.0.2
+
+- Activate HP firmware cooling sensors on supported machines during package installation, upgrade and boot. Both dashboards pick up sensors that appear while the monitor is running. Install kmod as a dependency and recommend lm-sensors for diagnostics.
+
 ## 3.0.1
 
 - Existing stable installations upgrade from 2.x with ordinary APT and retain history, account credentials, proxy ownership and TLS renewal paths. The final 2.3.2 compatibility package lifts the old exact-version dependency. The v3 suite continues to receive releases.
