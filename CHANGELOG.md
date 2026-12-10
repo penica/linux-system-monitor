@@ -2,6 +2,10 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
+## 2.3.1
+
+- Show the CPU temperature alert state next to the fan-control reading on Tctl-only hosts, including how to enable the alert in Settings.
+
 ## 2.3.0
 
 - Added AMD k10temp die, CCD and fan-control measurements to both dashboards, history and Prometheus. Tctl-only alerts have a separate, opt-in threshold.

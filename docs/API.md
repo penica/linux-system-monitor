@@ -13,7 +13,7 @@ unset MONITOR_TOKEN
 
 | Request | Response |
 | --- | --- |
-| GET `api/version` | Public application version. Example: `{"version":"2.3.0"}`. |
+| GET `api/version` | Public application version. Example: `{"version":"2.3.1"}`. |
 | GET `api/status` | Live snapshot including host, epoch time, CPU, memory, GPUs, filesystems, disks, cooling, services and alerts. During startup it can return `{"starting":true}`. Missing sensor readings can be null. |
 | GET `api/series` | Map of series names to current numeric readings. Use the returned names for history. |
 | GET `api/history?series=cpu.total,mem.used&range=3600` | Fields `start`, `end`, `step`, `tier` and `series`. Each series contains triples of Unix time in seconds, average and maximum. Unknown series are empty. Up to 24 series per call, at most 600 target buckets per series. |

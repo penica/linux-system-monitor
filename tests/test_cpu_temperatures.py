@@ -105,6 +105,7 @@ class TemperatureTests(unittest.TestCase):
         self.assertIn('kind="control",package="0000:00:18.3"} 102', scrape)
         self.assertEqual(problems, {})
         self.assertIn(("102 C", "dim"), rows[0])
+        self.assertIn("CPU alert off", rows[0][-1])
         (chip / "temp1_label").unlink()
         self.assertEqual(t, self.snapshot())
         self.limits["cpu_control_temp_alert"] = 100
@@ -112,6 +113,7 @@ class TemperatureTests(unittest.TestCase):
         self.assertEqual(set(problems), {"temp:cpu_control"})
         self.assertIn("Tctl", problems["temp:cpu_control"])
         self.assertIn(("102 C", "high"), rows[0])
+        self.assertIn("alert at 100 C", rows[0][-1])
 
     def test_ids_across_renumbering_and_sensor_loss(self):
         a = self.device(0, "k10temp", "0000:00:18.3", [("Tctl", 100000), ("Tdie", 68000)])

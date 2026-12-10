@@ -15,11 +15,11 @@ To review it first, download the script with `curl -fsSLo install-monitor.sh htt
 For a standalone installation:
 
 ```sh
-release=https://github.com/penica/linux-system-monitor/releases/download/v2.3.0
-curl -fLO "$release/linux-system-monitor_2.3.0-1_all.deb"
+release=https://github.com/penica/linux-system-monitor/releases/download/v2.3.1
+curl -fLO "$release/linux-system-monitor_2.3.1-1_all.deb"
 curl -fLO "$release/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./linux-system-monitor_2.3.0-1_all.deb
+sudo apt install ./linux-system-monitor_2.3.1-1_all.deb
 ```
 
 The checksum list covers both the primary package and the legacy transition package. For an offline upgrade from 1.1, download the matching hp-z4-monitor transition .deb as well, verify both files and pass both paths to apt install. Enroll the signed repository for ongoing updates, then use `sudo apt update && sudo apt upgrade`. Normal system update scheduling controls when an upgrade is installed. No separate updater daemon is required.
@@ -93,4 +93,4 @@ On a dedicated host-network Docker Caddy, existing PEMs outside the container mu
 
 ## CPU temperature setup
 
-The monitor discovers Linux `coretemp` (Intel) and `k10temp` (AMD) sensors automatically. Check the CPU view after installation. On an AMD host with only a Tctl reading, Settings provides an optional separate Tctl alert threshold, in °C on the fan-control scale. Zero disables it. Virtual machines may expose no CPU sensor. [Sensor selection and API fields](API.md#cpu-temperature-readings)
+The monitor discovers Linux `coretemp` (Intel) and `k10temp` (AMD) sensors automatically. Check the CPU view after installation. On an AMD host with only a Tctl reading, CPU temperature alerts are off by default. To enable them, open Settings and set **AMD Tctl alert on control-only hosts** above zero, in degrees on the fan-control scale. Set it back to zero to disable the alert. Both dashboards display the current alert state beside the reading. Virtual machines may expose no CPU sensor. [Sensor selection and API fields](API.md#cpu-temperature-readings)
