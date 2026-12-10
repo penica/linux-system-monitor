@@ -24,7 +24,7 @@ For a one-time installation, download the versioned Debian package and SHA256SUM
 ## Open the monitor
 
 - **Terminal:** run `linux-system-monitor`.
-- **Local dashboard:** open `http://127.0.0.1:8098/`.
+- **Local-only dashboard:** open `http://127.0.0.1:8098/`.
 - **HTTPS dashboard:** choose **Yes** when the installer offers web access. It lists existing sites, detects Nginx or Caddy and offers to install or start your choice when needed. Enter a URL such as `https://workstation.example.org/monitor/` and the client networks that may access it.
 - **Certificates:** reuse a matching certificate, supply PEM files, request Let's Encrypt over HTTP-01, or use Cloudflare DNS-01 for a private or split-DNS host. DNS-01 checks public TXT visibility with independent external resolvers.
 - **First login:** open the HTTPS URL. Run `sudo linux-system-monitor-setup setup-code` on the server and enter the code to choose your own password. In **Settings → Manage sign-in, passkeys and API tokens**, register a platform passkey or hardware FIDO2 key. Sign in with a passkey once to enable passwordless-only access.

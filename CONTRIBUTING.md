@@ -19,7 +19,7 @@ The scrape tests run `promtool check metrics` on CPU-only, Intel, mixed-GPU and 
 
 ## Package lifecycle CI
 
-Package CI exercises the fresh 3.x installation and a cold transfer from the public 2.3.1 Debian package on Ubuntu 26.04 systemd VMs. It checks refusal of a direct major upgrade, preservation of a historical sample, single-package downloads, removal and purge, and piped bootstrap under sudo. Candidate packages use a local signed APT archive and a disposable key. Both lifecycle jobs must pass for release. The v3 publisher indexes its dedicated pool and leaves the existing stable suite available.
+Package CI exercises the fresh 3.x installation and a cold transfer from the public 2.3.1 Debian package on Ubuntu 26.04 systemd VMs. It checks refusal of a direct major upgrade, preservation of a historical sample, password login and an existing API token on both HTTPS proxies, single-package downloads, removal and purge, and piped bootstrap under sudo. Candidate packages use a local signed APT archive and a disposable key. The fresh, Nginx transfer and Caddy transfer jobs must pass for release. The v3 publisher indexes its dedicated pool and leaves the existing stable suite available.
 
 ## Releases
 

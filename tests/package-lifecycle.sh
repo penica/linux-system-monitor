@@ -3,7 +3,12 @@
 set -euo pipefail
 
 leg=${1:?expected fresh or upgrade}
-[[ $leg == fresh || $leg == upgrade ]]
+case "$leg" in
+    fresh) ;;
+    upgrade-nginx|upgrade-caddy) proxy=${leg#upgrade-}; leg=upgrade ;;
+    *) exit 2 ;;
+esac
+source "$(dirname "$0")/lifecycle-https.sh"
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && $(cat /proc/1/comm) == systemd ]]
 if dpkg-query -W linux-system-monitor >/dev/null 2>&1 || ss -Hln 'sport = :8098' | grep -q .; then
     echo "Lifecycle test needs a fresh VM with the monitor port free." >&2
@@ -83,6 +88,9 @@ if [[ $leg == upgrade ]]; then
         sleep 1
     done
     [[ -n $history_ts ]]
+    prepare_https
+    activate_https
+    account_check seed
     sudo systemctl stop "$prefix-access.timer" "$prefix-backup.timer"
     sudo systemctl stop "$prefix-*.service"
     sudo install -m 0644 /dev/null "/etc/$prefix/thresholds.json"
@@ -131,6 +139,8 @@ if [[ $leg == upgrade ]]; then
     curl -fsS "$history_url" | jq -e --argjson ts "$history_ts" '.series["cpu.total"] | any(.[][0]; . == $ts)'
     sudo test -f /var/lib/linux-system-monitor-import.applied/manifest.json
     curl -fsS "$base/api/config" | jq -e '.values.fs_warn_percent == 79'
+    activate_https
+    account_check migrated
     verify_removal linux-system-monitor
 else
     verify_removal linux-system-monitor

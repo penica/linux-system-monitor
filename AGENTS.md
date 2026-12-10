@@ -7,7 +7,7 @@ The web service runs unprivileged on loopback. Managed HTTPS uses an administrat
 
 The piped bootstrap uses the controlling terminal for package prompts when available and leaves terminal input to package prompts by disabling APT’s nested terminal and input flush for those installs. Exercise this path with sudo and a real terminal as part of lifecycle CI.
 
-Run the checks in CONTRIBUTING.md before release. Both package lifecycle jobs must pass before publishing. Publish the tested .deb and SHA256SUMS as GitHub Release assets. Keep the public README, operations guide and code description current.
+Run the checks in CONTRIBUTING.md before release. All package lifecycle jobs must pass before publishing. Publish the tested .deb and SHA256SUMS as GitHub Release assets. Keep the public README, operations guide and code description current.
 
 Use the coder pane for integration and releases, the designer pane for assigned UI work, and the planner pane for advice on the roadmap and future features. Record inter-pane requests and replies in the private coordination log. Keep the public changelog, dashboard version and API documentation aligned with the release.
 

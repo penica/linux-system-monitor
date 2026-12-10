@@ -45,7 +45,7 @@ Certbot creates a dedicated lineage named `linux-system-monitor-<hostname>`. The
 
 ## Account, browser and recovery
 
-Open the managed HTTPS URL directly. The first operator obtains the claim code with `sudo linux-system-monitor-setup setup-code`, then chooses a password of 12–256 characters. After claim, it cannot sign in. The single administrator manages thresholds, passkeys and API readers. WebAuthn credentials belong to the HTTPS hostname. Turn password sign-in on before moving to another hostname.
+Open the managed HTTPS URL directly. The first operator obtains the claim code with `sudo linux-system-monitor-setup setup-code`, then chooses a password of 12–256 characters. The claim code expires when the account is claimed. The single administrator manages thresholds, passkeys and API readers. WebAuthn credentials belong to the HTTPS hostname. Turn password sign-in on before moving to another hostname.
 
 In Settings open **Manage sign-in, passkeys and API tokens**. Register a passkey, sign out, test passkey sign-in, then turn off password access if desired. Synced platform passkeys and user-verifying FIDO2 security keys use the same flow. Account changes require a recent login. If a browser cannot use an authenticator it can still use the configured password. For passwordless-only use, enroll a second independent passkey for recovery.
 
