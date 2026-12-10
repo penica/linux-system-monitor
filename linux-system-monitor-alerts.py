@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Email alerts for Linux systems, run as hp-z4-monitor-alerts.service (unprivileged).
+"""Email alerts for Linux systems, run as linux-system-monitor-alerts.service (unprivileged).
 
-Checks every 60 s. Thresholds come from /etc/hp-z4-monitor/thresholds.json
+Checks every 60 s. Thresholds come from /etc/linux-system-monitor-thresholds/thresholds.json
 (editable on the web page) and are re-read on every check. A problem must be
 seen on `alert_confirmations` consecutive checks, and each alert is emailed at
 most once per `alert_repeat_hours`, even if it clears and comes back. Send times
 persist in $STATE_DIRECTORY/alerts.json. SMART data comes from
-hp-z4-monitor-helper.service via /run/hp-z4-monitor. A short "monitoring is
+linux-system-monitor-helper.service via /run/linux-system-monitor. A short "monitoring is
 alive" email goes out every Monday at 09:00.
 
   --check              print the current problems and exit (sends nothing)
@@ -31,18 +31,17 @@ import time
 
 sys.path.insert(0, os.environ.get("COLLECT_PATH", str(Path(__file__).resolve().parent)))
 import monitor_hook_queue as webhook
-from hp_z4_monitor_collect import SERVICES as WATCHED, cpu_temperatures, load_thresholds, nvidia_status, time_to_full  # noqa: E402
+from linux_system_monitor_collect import SERVICES as WATCHED, cpu_temperatures, load_thresholds, nvidia_status, time_to_full  # noqa: E402
 
 ALERT_TO = os.environ.get("ALERT_TO", "")
 ALERT_FROM = os.environ.get("ALERT_FROM", "root@" + socket.gethostname())
-STATE = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/hp-z4-monitor-alerts")) / "alerts.json"
-HELPER_RUN = Path("/run/hp-z4-monitor")
-ACTIVE = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/hp-z4-monitor-alerts")) / "active.json"
+STATE = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/linux-system-monitor-alerts")) / "alerts.json"
+HELPER_RUN = Path("/run/linux-system-monitor")
+ACTIVE = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/linux-system-monitor-alerts")) / "active.json"
 CHECK_INTERVAL = 60
 HEARTBEAT_WEEKDAY, HEARTBEAT_HOUR = 0, 9          # Monday 09:00 local time
-SERVICES = tuple(unit for _, unit in WATCHED if unit != "hp-z4-monitor-alerts.service")
+SERVICES = tuple(unit for _, unit in WATCHED if unit != "linux-system-monitor-alerts.service")
 NETWORK_FS = ("nfs", "nfs4", "cifs", "smb3")
-FS_EXCLUDE_PREFIXES = ("/mnt/protected",)
 FS_HISTORY = {}                                   # mount -> deque of (time, free bytes)
 
 
@@ -106,7 +105,7 @@ def filesystem_problems(limits):
     for line in Path("/proc/self/mounts").read_text().splitlines():
         source, target, fstype = line.split()[:3]
         target = target.replace("\\040", " ")
-        if source in seen or target.startswith(FS_EXCLUDE_PREFIXES):
+        if source in seen:
             continue
         network = fstype in NETWORK_FS
         if not network and not (source.startswith("/dev/") and not source.startswith("/dev/loop")):
@@ -171,7 +170,7 @@ def smart_problems(limits):
     data, problem = helper_json("smart.json")
     if problem:
         return {"helper:smart": f"SMART data unavailable ({problem}); "
-                                f"check hp-z4-monitor-helper.service"}
+                                f"check linux-system-monitor-helper.service"}
     problems = {}
     if data.get("error"):
         problems["helper:smart"] = f"SMART helper error: {data['error']}"
@@ -393,7 +392,7 @@ def run():
                    + [f"- {problems[key]}" for key in others] if others else [])
                 + ["", f"Each alert is emailed at most once per {limits['alert_repeat_hours']} hours.",
                    "Dashboard: local monitor on port 8098; runbook "
-                   "/usr/share/doc/hp-z4-monitor/README.md."])
+                   "/usr/share/doc/linux-system-monitor/README.md."])
             outgoing.append((subject, body, list(due)))
         if heartbeat_due(state, started):
             outgoing.append((f"[{host}] Weekly monitoring check: "
@@ -438,7 +437,7 @@ def main():
             print(f"{key}: {message}")
         return 0
     if args.test:
-        send(f"[{host}] monitoring test email", "Test message from hp-z4-monitor-alerts.\n")
+        send(f"[{host}] monitoring test email", "Test message from linux-system-monitor-alerts.\n")
         print(f"Test email sent to {ALERT_TO}")
         return 0
     if args.unit_failed:
@@ -449,7 +448,7 @@ def main():
              f"{args.unit_failed} failed on {host} at {time.strftime('%Y-%m-%d %H:%M %Z')} "
              "after repeated restarts. Monitoring or alerting may be down.\n\n"
              f"Check: systemctl status {args.unit_failed}; journalctl -u {args.unit_failed}\n"
-             "Runbook: /usr/share/doc/hp-z4-monitor/README.md\n")
+             "Runbook: /usr/share/doc/linux-system-monitor/README.md\n")
         return 0
     run()
 

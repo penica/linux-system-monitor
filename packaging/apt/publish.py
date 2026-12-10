@@ -18,18 +18,21 @@ root = args.archive.resolve()
 for package in args.packages:
     source = package.resolve()
     name = subprocess.check_output(["dpkg-deb", "-f", source, "Package"], text=True).strip()
-    if name not in ("linux-system-monitor", "hp-z4-monitor"):
+    if name != "linux-system-monitor":
         raise SystemExit("Unexpected package in release.")
-    pool = root / "pool" / "main" / name[0] / name
+    version = subprocess.check_output(["dpkg-deb", "-f", source, "Version"], text=True).strip()
+    if not version.startswith("3."):
+        raise SystemExit("The v3 suite accepts only major version 3.")
+    pool = root / "pool" / "v3" / "main" / name[0] / name
     pool.mkdir(parents=True, exist_ok=True)
     dest = pool / source.name
     if dest.exists() and dest.read_bytes() != source.read_bytes():
         raise SystemExit("Package version already exists with different contents.")
     shutil.copyfile(source, dest)
 index = subprocess.check_output(
-    ["dpkg-scanpackages", "--multiversion", "pool", "/dev/null"], cwd=root
+    ["dpkg-scanpackages", "--multiversion", "pool/v3", "/dev/null"], cwd=root
 )
-suite = root / "dists/stable"
+suite = root / "dists/v3"
 files = []
 for arch in ("amd64", "arm64"):
     directory = suite / "main" / ("binary-" + arch)
@@ -45,8 +48,8 @@ release = "\n".join(
     [
         "Origin: Linux System Monitor",
         "Label: Linux System Monitor",
-        "Suite: stable",
-        "Codename: stable",
+        "Suite: v3",
+        "Codename: v3",
         "Date: " + format_datetime(datetime.now(timezone.utc), usegmt=True),
         "Architectures: amd64 arm64",
         "Components: main",

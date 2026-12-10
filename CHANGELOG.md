@@ -6,6 +6,12 @@ Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the
 
 - Fixed the online installer leaving APT suspended during a piped installation under sudo when APT flushed input or restored the terminal. The fix also covers installation of the GnuPG prerequisite.
 
+## 3.0.0
+
+- Standardized the CLI, services, filesystem paths, web interface, proxy configuration and Debian package on Linux System Monitor.
+- The series-label gauge on `/metrics` is now `linux_system_monitor`. Existing read-only tokens still work after transfer. Sign in again after migration.
+- Added a signed `v3` APT suite and an offline transfer for 2.x data. Existing subscriptions remain on `stable`. [Major upgrade guide](docs/UPGRADE.md)
+
 ## 2.3.1
 
 - Show the CPU temperature alert state next to the fan-control reading on Tctl-only hosts, including how to enable the alert in Settings.
@@ -31,7 +37,7 @@ Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the
 
 ## 2.0.0
 
-The 2.0 package is named `linux-system-monitor`. A transitional Debian package preserves upgrades from the previous `hp-z4-monitor` name and existing machines retain their configuration and data paths.
+The 2.0 package is named `linux-system-monitor`. A transitional Debian package preserves upgrades from the previous name and existing machines retain their configuration and data paths.
 
 - First public Apache-2.0 release with versioned GitHub assets and a signed APT repository.
 - **Breaking:** managed HTTPS replaces Basic Auth with an HTML setup/sign-in page and secure sessions. Existing generated passwords serve as first-time setup codes. Automated readers migrate to bearer tokens.

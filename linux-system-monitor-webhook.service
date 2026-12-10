@@ -7,13 +7,13 @@ StartLimitBurst=5
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/python3 -I /usr/lib/hp-z4-monitor/monitor_webhook.py serve
-User=hp-z4-monitor-hook
-Group=hp-z4-monitor-hook
+ExecStart=/usr/bin/python3 -I /usr/lib/linux-system-monitor/monitor_webhook.py serve
+User=linux-system-monitor-hook
+Group=linux-system-monitor-hook
 LoadCredential=destination:/etc/linux-system-monitor/webhook.applied
-RuntimeDirectory=hp-z4-monitor-webhook
+RuntimeDirectory=linux-system-monitor-webhook
 RuntimeDirectoryMode=0755
-ReadWritePaths=/var/lib/hp-z4-monitor-webhook
+ReadWritePaths=/var/lib/linux-system-monitor-webhook
 UMask=0007
 Restart=on-failure
 RestartSec=10

@@ -16,15 +16,15 @@ import tempfile
 import time
 from urllib.parse import urlsplit
 
-STATE = Path("/var/lib/hp-z4-monitor-access")
+STATE = Path("/var/lib/linux-system-monitor-access")
 DESIRED = STATE / "desired.json"
 APPLIED = STATE / "applied.json"
 REPORT = STATE / "status.json"
-ENDPOINT = Path("/etc/hp-z4-monitor-system/web-endpoint.json")
-SECRET = Path("/etc/hp-z4-monitor-web/write.secret")
+ENDPOINT = Path("/etc/linux-system-monitor-system/web-endpoint.json")
+SECRET = Path("/etc/linux-system-monitor-web/write.secret")
 LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 HOST = re.compile(rf"(?:{LABEL}\.)+{LABEL}\Z")
-ROUTE_ID = "hp_z4_monitor_access"
+ROUTE_ID = "linux_system_monitor_access"
 DEFAULT_NETS = "127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7"
 
 
@@ -118,7 +118,7 @@ def networks(text):
 def setup_code(secret):
     return (
         base64.urlsafe_b64encode(
-            hmac.digest(secret.encode(), b"hp-z4-monitor/https-login/v1", "sha256")
+            hmac.digest(secret.encode(), b"linux-system-monitor/https-login/v1", "sha256")
         )
         .decode()
         .rstrip("=")

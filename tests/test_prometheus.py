@@ -71,8 +71,8 @@ NULL = dict(
     ecc=None,
 )
 LEGACY = (
-    "# HELP hp_z4_monitor Latest Linux system monitor sample, one series label per metric\n"
-    '# TYPE hp_z4_monitor gauge\nhp_z4_monitor{series="cpu.total"} 50\n'
+    "# HELP linux_system_monitor Latest Linux system monitor sample, one series label per metric\n"
+    '# TYPE linux_system_monitor gauge\nlinux_system_monitor{series="cpu.total"} 50\n'
 )
 
 
@@ -167,6 +167,7 @@ class ScrapeHttpTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         host = "monitor.example.test"
+        self.endpoint = Path(folder.name) / "endpoint.json"
         self.account = web.Account(folder.name)
         self.session = self.account.request(
             "setup",
@@ -181,6 +182,7 @@ class ScrapeHttpTests(unittest.TestCase):
         )[0]
         self.token = created["token"]
         for replacement in (
+            patch.object(web, "ENDPOINT", self.endpoint),
             patch.object(web, "Account", return_value=self.account),
             patch.object(web, "load", return_value={"host": host, "path": "/monitor/"}),
         ):
@@ -202,7 +204,7 @@ class ScrapeHttpTests(unittest.TestCase):
 
     def get(self, path, managed=False, **headers):
         if managed:
-            headers["X-HPZ4-Proxy"] = "managed"
+            headers["X-Monitor-Proxy"] = "managed"
         conn = http.client.HTTPConnection(*self.server.server_address, timeout=3)
         try:
             conn.request("GET", path, headers=headers)
@@ -229,6 +231,12 @@ class ScrapeHttpTests(unittest.TestCase):
             self.assertEqual(self.get(path, True, Authorization="Bearer " + self.token)[0], 401)
         self.assertEqual(self.get("/metrics")[2], LEGACY)
         self.assertEqual(self.get("/metrics/prometheus/")[1]["Content-Type"], exporter.CONTENT_TYPE)
+
+    def test_configured_endpoint_requires_auth_even_without_current_header(self):
+        self.assertEqual(self.get("/metrics", **{"X-Previous-Proxy": "managed"})[0], 401)
+        self.endpoint.touch()
+        self.assertEqual(self.get("/metrics")[0], 401)
+        self.assertEqual(self.get("/metrics", Authorization="Bearer " + self.token)[0], 200)
 
     def test_startup_has_retry_hint_only_on_new_endpoint(self):
         self.sampler.status = {"starting": True, "time": time.time()}

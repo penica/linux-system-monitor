@@ -21,12 +21,12 @@ jobs:
           ./install.sh --check
           node --check web/app.js
           node --check web/account.js
-          bash -n backup/hp-z4-monitor-backup.sh
+          bash -n backup/linux-system-monitor-backup.sh
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./dist/linux-system-monitor_*_all.deb
           dpkg-query --show linux-system-monitor
           version=$(cat VERSION)
           cd dist
-          sha256sum "linux-system-monitor_${version}-1_all.deb" "hp-z4-monitor_${version}-1_all.deb" > SHA256SUMS
+          sha256sum "linux-system-monitor_${version}-1_all.deb" > SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: package

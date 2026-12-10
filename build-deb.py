@@ -29,20 +29,21 @@ def build(root):
 
     for script in (
         "system-monitor.py",
-        "hp_z4_monitor_collect.py",
-        "hp_z4_monitor_nvidia.py",
-        "hp-z4-monitor-helper.py",
-        "hp-z4-monitor-alerts.py",
-        "hp-z4-monitor-web.py",
+        "linux_system_monitor_collect.py",
+        "linux_system_monitor_nvidia.py",
+        "linux-system-monitor-helper.py",
+        "linux-system-monitor-alerts.py",
+        "linux-system-monitor-web.py",
     ):
         install(
             script,
-            "usr/lib/hp-z4-monitor/" + script,
+            "usr/lib/linux-system-monitor/" + script,
             0o755 if script == "system-monitor.py" else 0o644,
         )
-    install("monitor_dns.py", "usr/lib/hp-z4-monitor/monitor_dns.py", 0o755)
-    install("VERSION", "usr/lib/hp-z4-monitor/VERSION")
-    install("LICENSE", "usr/share/doc/hp-z4-monitor/copyright")
+    install("tools/cold-transfer.py", "usr/lib/linux-system-monitor/cold-transfer.py")
+    install("monitor_dns.py", "usr/lib/linux-system-monitor/monitor_dns.py", 0o755)
+    install("VERSION", "usr/lib/linux-system-monitor/VERSION")
+    install("LICENSE", "usr/share/doc/linux-system-monitor/copyright")
     for script in (
         "monitor_auth.py",
         "monitor_prometheus.py",
@@ -55,18 +56,16 @@ def build(root):
     ):
         install(
             script,
-            "usr/lib/hp-z4-monitor/" + script,
+            "usr/lib/linux-system-monitor/" + script,
             0o755 if script in ("monitor_access.py", "monitor_webhook.py") else 0o644,
         )
     (root / "usr/sbin").mkdir()
-    (root / "usr/sbin/hp-z4-monitor-web-setup").symlink_to("../lib/hp-z4-monitor/monitor_access.py")
-    (root / "usr/sbin/linux-system-monitor-webhook").symlink_to("../lib/hp-z4-monitor/monitor_webhook.py")
-    install("packaging/web-configure", "usr/lib/hp-z4-monitor/web-configure", 0o755)
+    (root / "usr/sbin/linux-system-monitor-setup").symlink_to("../lib/linux-system-monitor/monitor_access.py")
+    (root / "usr/sbin/linux-system-monitor-webhook").symlink_to("../lib/linux-system-monitor/monitor_webhook.py")
+    install("packaging/web-configure", "usr/lib/linux-system-monitor/web-configure", 0o755)
     (root / "usr/bin").mkdir()
-    (root / "usr/bin/hp-z4-monitor").symlink_to("../lib/hp-z4-monitor/system-monitor.py")
-    (root / "usr/bin/linux-system-monitor").symlink_to("hp-z4-monitor")
-    (root / "usr/sbin/linux-system-monitor-setup").symlink_to("hp-z4-monitor-web-setup")
-    install("backup/hp-z4-monitor-backup.sh", "usr/lib/hp-z4-monitor/backup.sh", 0o755)
+    (root / "usr/bin/linux-system-monitor").symlink_to("../lib/linux-system-monitor/system-monitor.py")
+    install("backup/linux-system-monitor-backup.sh", "usr/lib/linux-system-monitor/backup.sh", 0o755)
     for d, suffix in (
         ("", "*.service"),
         ("", "*.timer"),
@@ -85,18 +84,18 @@ def build(root):
         "account.js",
         "openapi.json",
     ):
-        install("web/" + asset, "usr/share/hp-z4-monitor/web/" + asset)
+        install("web/" + asset, "usr/share/linux-system-monitor/web/" + asset)
     for name in ("services.list", "backup.conf", "nginx-allow.conf", "drives.json"):
-        install("packaging/" + name, "etc/hp-z4-monitor-system/" + name)
-    install("packaging/defaults", "etc/default/hp-z4-monitor")
-    install("nginx/hp-z4-monitor.location", "usr/share/hp-z4-monitor/nginx.location")
+        install("packaging/" + name, "etc/linux-system-monitor-system/" + name)
+    install("packaging/defaults", "etc/default/linux-system-monitor")
+    install("nginx/linux-system-monitor.location", "usr/share/linux-system-monitor/nginx.location")
     install(
-        "system/hp-wmi-sensors.conf", "usr/share/doc/hp-z4-monitor/examples/hp-wmi-sensors.conf"
+        "system/hp-wmi-sensors.conf", "usr/share/doc/linux-system-monitor/examples/hp-wmi-sensors.conf"
     )
-    install("README.md", "usr/share/doc/hp-z4-monitor/README.md")
-    for doc in ("CHANGELOG.md", "docs/API.md", "docs/INSTALL.md", "docs/ARCHITECTURE.md", "docs/WEBHOOK.md", "docs/PROMETHEUS.md", "docs/webhook.schema.json"):
-        install(doc, "usr/share/doc/hp-z4-monitor/" + doc)
-    for script in ("control", "templates", "postinst", "prerm", "postrm"):
+    install("README.md", "usr/share/doc/linux-system-monitor/README.md")
+    for doc in ("CHANGELOG.md", "docs/API.md", "docs/INSTALL.md", "docs/UPGRADE.md", "docs/ARCHITECTURE.md", "docs/WEBHOOK.md", "docs/PROMETHEUS.md", "docs/webhook.schema.json"):
+        install(doc, "usr/share/doc/linux-system-monitor/" + doc)
+    for script in ("control", "templates", "preinst", "postinst", "prerm", "postrm"):
         install(
             "packaging/" + script,
             "DEBIAN/" + script,
@@ -122,26 +121,3 @@ if __name__ == "__main__":
     os.umask(0o022)
     with tempfile.TemporaryDirectory() as work:
         build(Path(work))
-    with tempfile.TemporaryDirectory() as work:
-        root = Path(work)
-        root.chmod(0o755)
-        debian = root / "DEBIAN"
-        debian.mkdir(mode=0o755)
-        (debian / "control").write_text(
-            (SOURCE / "packaging/transition").read_text().replace("@VERSION@", VERSION)
-        )
-        # Retain an owned file when dpkg transfers the old runtime to the renamed package.
-        note = root / "usr/share/doc/hp-z4-monitor-transition/README"
-        note.parent.mkdir(parents=True)
-        note.write_text(
-            "This transitional package upgrades hp-z4-monitor to linux-system-monitor.\n"
-        )
-        target = OUTPUT.with_name(f"hp-z4-monitor_{VERSION}_all.deb")
-        subprocess.run(
-            ["dpkg-deb", "--root-owner-group", "--build", root, target],
-            check=True,
-            env={
-                **os.environ,
-                "SOURCE_DATE_EPOCH": os.environ.get("SOURCE_DATE_EPOCH", "1796774400"),
-            },
-        )

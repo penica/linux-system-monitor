@@ -1,23 +1,23 @@
 [Unit]
 Description=Linux system monitoring email alerts (once per alert per day)
-Documentation=file:///usr/share/doc/hp-z4-monitor/README.md
-After=network-online.target postfix.service hp-z4-monitor-helper.service
-Wants=hp-z4-monitor-helper.service
-OnFailure=hp-z4-monitor-notify@%n.service
+Documentation=file:///usr/share/doc/linux-system-monitor/README.md
+After=network-online.target postfix.service linux-system-monitor-helper.service
+Wants=linux-system-monitor-helper.service
+OnFailure=linux-system-monitor-notify@%n.service
 StartLimitIntervalSec=600
 StartLimitBurst=5
 
 [Service]
-EnvironmentFile=-/etc/default/hp-z4-monitor
+EnvironmentFile=-/etc/default/linux-system-monitor
 Type=simple
-ExecStart=/usr/bin/python3 -I /usr/lib/hp-z4-monitor/hp-z4-monitor-alerts.py
-User=hp-z4-monitor
-Group=hp-z4-monitor
-SupplementaryGroups=hp-z4-monitor-hook
-ReadWritePaths=/var/lib/hp-z4-monitor-webhook
-StateDirectory=hp-z4-monitor-alerts
+ExecStart=/usr/bin/python3 -I /usr/lib/linux-system-monitor/linux-system-monitor-alerts.py
+User=linux-system-monitor
+Group=linux-system-monitor
+SupplementaryGroups=linux-system-monitor-hook
+ReadWritePaths=/var/lib/linux-system-monitor-webhook
+StateDirectory=linux-system-monitor-alerts
 StateDirectoryMode=0700
-RuntimeDirectory=hp-z4-monitor-alerts
+RuntimeDirectory=linux-system-monitor-alerts
 RuntimeDirectoryMode=0755
 Restart=on-failure
 RestartSec=30

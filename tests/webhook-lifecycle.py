@@ -73,17 +73,17 @@ def main():
             "/run/systemd/system/" + name,
             "[Unit]\nDescription=Webhook test\n[Service]\nExecStart=/bin/sleep infinity\n",
         )
-        write("/etc/hp-z4-monitor-system/services.list", name + "\n")
-        write("/etc/hp-z4-monitor/thresholds.json", '{"alert_confirmations":1}\n')
+        write("/etc/linux-system-monitor-system/services.list", name + "\n")
+        write("/etc/linux-system-monitor-thresholds/thresholds.json", '{"alert_confirmations":1}\n')
         root("systemctl", "daemon-reload")
         # Edits are drafts. Restarting the service must still use the applied URL.
         draft = dict(config, url=f"http://127.0.0.1:{server.server_port}/different-target")
         write(config_path, json.dumps(draft), "0600")
-        root("systemctl", "restart", "hp-z4-monitor-webhook")
+        root("systemctl", "restart", "linux-system-monitor-webhook")
         root(cli, "test")
         assert requests[-1][1]["type"] == "test"
         rejected = True
-        root("systemctl", "restart", "hp-z4-monitor-alerts")
+        root("systemctl", "restart", "linux-system-monitor-alerts")
 
         def opening():
             return next((e for _, e in requests if e["key"] == key and e["type"] == "alert"), None)
@@ -104,7 +104,7 @@ def main():
             )
         )
         root("systemctl", "start", name)
-        root("systemctl", "restart", "hp-z4-monitor-alerts")
+        root("systemctl", "restart", "linux-system-monitor-alerts")
         until(
             lambda: any(
                 e["key"] == key
@@ -113,7 +113,7 @@ def main():
                 for _, e in requests
             )
         )
-        root("systemctl", "start", "hp-z4-monitor-notify@fixture-monitor.service")
+        root("systemctl", "start", "linux-system-monitor-notify@fixture-monitor.service")
         until(lambda: any(e["type"] == "unit_failed" for _, e in requests))
         assert not any(auth == "Bearer fixture-two" and e["type"] == "test" for auth, e in requests)
         current = health()

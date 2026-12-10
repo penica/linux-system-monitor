@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy and verify the Linux system monitor HTTPS route
+After=network-online.target linux-system-monitor-web.service docker.service nginx.service caddy.service
+Wants=network-online.target linux-system-monitor-web.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/linux-system-monitor-setup reconcile
+TimeoutStartSec=25min
+UMask=0022

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import hashlib
 import hmac
 from pathlib import Path
+import re
 import secrets
 import sqlite3
 import threading
@@ -17,8 +18,8 @@ from fido2.webauthn import AttestedCredentialData, AuthenticationResponse, Regis
 
 from monitor_access_common import setup_code
 
-SESSION_COOKIE = "__Secure-hpz4-session"
-CEREMONY_COOKIE = "__Secure-hpz4-ceremony"
+SESSION_COOKIE = "__Secure-lsm-session"
+CEREMONY_COOKIE = "__Secure-lsm-ceremony"
 SESSION_SECONDS = 12 * 3600
 CHALLENGE_SECONDS = 120
 RECENT_SECONDS = 300
@@ -94,7 +95,7 @@ class Account:
             return None
 
     def api_reader(self, header):
-        if not header.startswith("Bearer hpz4_") or len(header) > 120:
+        if not re.fullmatch(r"Bearer [A-Za-z0-9_-]{1,113}", header):
             return False
         with closing(sqlite3.connect(self.database)) as db:
             return bool(
@@ -286,7 +287,7 @@ class Account:
                     400,
                     "Remove an unused token first.",
                 )
-                value = "hpz4_" + secrets.token_urlsafe(32)
+                value = "lsm_" + secrets.token_urlsafe(32)
                 db.execute(
                     "INSERT INTO api_token VALUES(?,?,?)",
                     (secrets.token_hex(8), label, token_hash(value)),

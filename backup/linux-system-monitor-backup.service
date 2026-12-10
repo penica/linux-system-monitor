@@ -1,0 +1,14 @@
+[Unit]
+Description=Linux system monitor backup to the configured NFS export
+Documentation=file:///usr/share/doc/linux-system-monitor/README.md
+Wants=network-online.target
+After=network-online.target
+OnFailure=linux-system-monitor-notify@%n.service
+
+[Service]
+EnvironmentFile=/etc/linux-system-monitor-system/backup.conf
+Type=oneshot
+ExecStart=/usr/lib/linux-system-monitor/backup.sh
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle

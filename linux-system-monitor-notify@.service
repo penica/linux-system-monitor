@@ -1,0 +1,17 @@
+# OnFailure= target for the monitoring units. Uses Postfix sendmail directly so it
+# works even when the Python alert service itself is broken.
+[Unit]
+Description=Email that %i failed (Linux system monitoring)
+Documentation=file:///usr/share/doc/linux-system-monitor/README.md
+
+[Service]
+EnvironmentFile=-/etc/default/linux-system-monitor
+Type=oneshot
+User=linux-system-monitor
+Group=linux-system-monitor
+SupplementaryGroups=linux-system-monitor-hook
+ReadWritePaths=/var/lib/linux-system-monitor-webhook
+ExecStart=/usr/bin/python3 -I /usr/lib/linux-system-monitor/linux-system-monitor-alerts.py --unit-failed %i
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes

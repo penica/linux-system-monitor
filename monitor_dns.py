@@ -11,7 +11,7 @@ import sys
 import time
 from urllib.parse import urlencode
 
-CONFIG = Path("/etc/hp-z4-monitor-acme")
+CONFIG = Path("/etc/linux-system-monitor-acme")
 
 
 def resolvers(value):

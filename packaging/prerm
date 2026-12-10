@@ -2,13 +2,13 @@
 set -eu
 [ "$1" = remove ] || exit 0
 if [ -d /run/systemd/system ]; then
-    deb-systemd-invoke stop hp-z4-monitor-access.timer hp-z4-monitor-access.service
+    deb-systemd-invoke stop linux-system-monitor-access.timer linux-system-monitor-access.service
 fi
-if [ -e /var/lib/hp-z4-monitor-access/applied.json ] || [ -e /var/lib/hp-z4-monitor-access/desired.json ]; then
-    /usr/sbin/hp-z4-monitor-web-setup disable
+if [ -e /var/lib/linux-system-monitor-access/applied.json ] || [ -e /var/lib/linux-system-monitor-access/desired.json ]; then
+    /usr/sbin/linux-system-monitor-setup disable
 fi
 if [ -d /run/systemd/system ]; then
-    deb-systemd-invoke stop hp-z4-monitor-webhook.service
-    systemctl disable hp-z4-monitor-webhook.service >/dev/null
-    deb-systemd-invoke stop hp-z4-monitor-backup.timer hp-z4-monitor-backup.service hp-z4-monitor-web.service hp-z4-monitor-alerts.service hp-z4-monitor-helper.service
+    deb-systemd-invoke stop linux-system-monitor-webhook.service
+    systemctl disable linux-system-monitor-webhook.service >/dev/null
+    deb-systemd-invoke stop linux-system-monitor-backup.timer linux-system-monitor-backup.service linux-system-monitor-web.service linux-system-monitor-alerts.service linux-system-monitor-helper.service
 fi

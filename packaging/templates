@@ -1,4 +1,4 @@
-Template: hp-z4-monitor/web-enable
+Template: linux-system-monitor/web-enable
 Type: boolean
 Default: false
 Description: Set up HTTPS access to the system monitor?
@@ -11,7 +11,7 @@ Description: Set up HTTPS access to the system monitor?
  Enable this to deploy the dashboard and API at a URL of your choice.
  Declining keeps the dashboard available at http://127.0.0.1:8098/.
 
-Template: hp-z4-monitor/proxy
+Template: linux-system-monitor/proxy
 Type: select
 Choices: nginx, caddy
 Description: Which reverse proxy should serve the monitor?
@@ -19,7 +19,7 @@ Description: Which reverse proxy should serve the monitor?
  .
  ${PROXIES}.
 
-Template: hp-z4-monitor/url
+Template: linux-system-monitor/url
 Type: string
 Description: Which HTTPS URL should open the dashboard?
  Existing sites: ${SITES}
@@ -27,16 +27,16 @@ Description: Which HTTPS URL should open the dashboard?
  Suggested URL: ${URL}
  .
  Enter the complete URL including the dashboard path, for example
- https://hp-z420.example.org/monitor/. DNS for this name must point to this server.
+ https://server.example.org/monitor/. DNS for this name must point to this server.
 
-Template: hp-z4-monitor/networks
+Template: linux-system-monitor/networks
 Type: string
 Default: 127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7
 Description: Which client networks may access the monitor?
  Enter space-separated IPv4 or IPv6 CIDRs. The default allows private LAN and loopback clients.
  Every remote dashboard session requires the monitor login.
 
-Template: hp-z4-monitor/tls
+Template: linux-system-monitor/tls
 Type: select
 Choices: existing, files, letsencrypt-http, cloudflare-dns, automatic
 Description: How should the proxy obtain the HTTPS certificate?
@@ -52,23 +52,23 @@ Description: How should the proxy obtain the HTTPS certificate?
  Certbot for Nginx. Requesting a public certificate requires working DNS
  and the issuer's domain validation.
 
-Template: hp-z4-monitor/cert
+Template: linux-system-monitor/cert
 Type: string
 Description: Absolute host path to the PEM certificate chain:
  For a containerized proxy, use a certificate in its mounted storage.
 
-Template: hp-z4-monitor/key
+Template: linux-system-monitor/key
 Type: string
 Description: Absolute host path to the corresponding PEM private key:
  Enter the filename only.
 
-Template: hp-z4-monitor/email
+Template: linux-system-monitor/email
 Type: string
 Description: Let's Encrypt contact email:
  Selecting automatic Nginx issuance agrees to the Let's Encrypt subscriber
  agreement (https://letsencrypt.org/repository/) for the requested hostname.
 
-Template: hp-z4-monitor/install
+Template: linux-system-monitor/install
 Type: boolean
 Default: false
 Description: Install or start the selected proxy and any required TLS packages?
@@ -79,33 +79,33 @@ Description: Install or start the selected proxy and any required TLS packages?
  Declining skips this deployment. A different listener on ports 80 or 443
  will stop deployment.
 
-Template: hp-z4-monitor/problem
+Template: linux-system-monitor/problem
 Type: error
 Description: The monitor HTTPS settings need attention
  ${ERROR}
  .
  Correct the settings or decline web deployment.
 
-Template: hp-z4-monitor/tos
+Template: linux-system-monitor/tos
 Type: boolean
 Default: false
 Description: Accept the Let's Encrypt subscriber agreement and request the certificate?
  The contact email and dashboard hostname will be supplied to Let's Encrypt.
  Subscriber agreement: https://letsencrypt.org/repository/
 
-Template: hp-z4-monitor/cf-zone
+Template: linux-system-monitor/cf-zone
 Type: string
 Description: Cloudflare zone that contains the public ACME challenge record:
  Enter the zone name, such as example.org. With CNAME delegation, enter the target zone.
 
-Template: hp-z4-monitor/resolvers
+Template: linux-system-monitor/resolvers
 Type: string
 Default: 1.1.1.1 8.8.8.8
 Description: Which external recursive DNS resolvers should confirm the challenge?
  Enter at least two distinct public resolver IP addresses separated by spaces.
  Every resolver must return the expected TXT value before validation proceeds.
 
-Template: hp-z4-monitor/cf-method
+Template: linux-system-monitor/cf-method
 Type: select
 Choices: scoped-token, global-key
 Default: scoped-token
@@ -113,11 +113,11 @@ Description: Which Cloudflare credential will manage the challenge?
  Prefer a token scoped to this zone with Zone Read and DNS Edit permissions.
  A legacy Global API Key also requires the Cloudflare account email.
 
-Template: hp-z4-monitor/cf-email
+Template: linux-system-monitor/cf-email
 Type: string
 Description: Cloudflare account email for the Global API Key:
 
-Template: hp-z4-monitor/cf-secret
+Template: linux-system-monitor/cf-secret
 Type: password
 Description: Cloudflare API token or Global API Key:
  The credential is stored in a root-only file for unattended renewals.

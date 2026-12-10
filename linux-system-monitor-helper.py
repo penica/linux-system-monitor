@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """System monitor telemetry helper.
 
-Runs as hp-z4-monitor-helper.service. It publishes world-readable JSON under
-/run/hp-z4-monitor so the unprivileged monitor never needs sudo:
+Runs as linux-system-monitor-helper.service. It publishes world-readable JSON under
+/run/linux-system-monitor so the unprivileged monitor never needs sudo:
 
   smart.json      read-only SMART health for the inventoried drives, every 120 s
   gpu.json        device-wide Arc metrics from xpu-smi, every 2 s
@@ -11,8 +11,8 @@ Runs as hp-z4-monitor-helper.service. It publishes world-readable JSON under
   pcie.json       Arc PCIe transfer rates from the CPU's IIO uncore counters, every 1 s
 
 SMART error counters are compared with a persistent baseline in
-/var/lib/hp-z4-monitor/smart-baseline.json, so only growth raises WARN.
-Reset with: sudo /usr/lib/hp-z4-monitor/hp-z4-monitor-helper.py --reset-baseline [SERIAL]
+/var/lib/linux-system-monitor/smart-baseline.json, so only growth raises WARN.
+Reset with: sudo /usr/lib/linux-system-monitor/linux-system-monitor-helper.py --reset-baseline [SERIAL]
 """
 
 import argparse
@@ -31,8 +31,8 @@ import threading
 import time
 
 
-RUN = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/hp-z4-monitor"))
-STATE = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/hp-z4-monitor"))
+RUN = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/linux-system-monitor"))
+STATE = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/linux-system-monitor"))
 BASELINE = STATE / "smart-baseline.json"
 SMART_INTERVAL = 120
 GPU_INTERVAL = 2
@@ -40,7 +40,7 @@ SMARTCTL = "/usr/sbin/smartctl"
 STANDBY_EXIT = 99
 # Root-owned opt-in allowlist. Paths are stable by-id basenames. Only SAT is a valid override.
 def smart_drives():
-    path = Path("/etc/hp-z4-monitor-system/drives.json")
+    path = Path("/etc/linux-system-monitor-system/drives.json")
     if not path.exists():
         return
     rows = json.loads(path.read_text())
@@ -55,8 +55,8 @@ def smart_drives():
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import hp_z4_monitor_nvidia as nvidia
-from hp_z4_monitor_collect import arc_device
+import linux_system_monitor_nvidia as nvidia
+from linux_system_monitor_collect import arc_device
 
 
 ATA_COUNTERS = (("Reallocated_Sector_Ct", "reallocated"),
@@ -413,7 +413,7 @@ def publish_pcie(address):
             time.sleep(30)
 
 
-WEB_VIEWER = Path("/run/hp-z4-monitor-web/viewer")
+WEB_VIEWER = Path("/run/linux-system-monitor-web/viewer")
 
 
 def monitor_open():
@@ -428,7 +428,7 @@ def monitor_open():
         if proc.name.isdigit():
             try:
                 args = (proc / "cmdline").read_bytes().split(b"\0")[:3]
-                if any(os.path.basename(arg) in (b"system-monitor.py", b"hp-z4-monitor") for arg in args):
+                if any(os.path.basename(arg) in (b"system-monitor.py", b"linux-system-monitor") for arg in args):
                     return True
             except OSError:
                 continue
@@ -466,7 +466,7 @@ def reset_baseline(serial):
         baseline = {}
     save_baseline(baseline)
     print("Baseline cleared; the running helper records a new one at its next SMART poll"
-          " (restart hp-z4-monitor-helper.service to poll now).")
+          " (restart linux-system-monitor-helper.service to poll now).")
 
 
 def main():
