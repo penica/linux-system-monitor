@@ -23,12 +23,14 @@ import os
 from pathlib import Path
 import smtplib
 import socket
+import sqlite3
 import subprocess
 import sys
 import threading
 import time
 
 sys.path.insert(0, os.environ.get("COLLECT_PATH", str(Path(__file__).resolve().parent)))
+import monitor_hook_queue as webhook
 from hp_z4_monitor_collect import SERVICES as WATCHED, load_thresholds, nvidia_status, time_to_full  # noqa: E402
 
 ALERT_TO = os.environ.get("ALERT_TO", "")
@@ -336,6 +338,15 @@ def heartbeat_body(host, problems, limits):
     return "\n".join(lines)
 
 
+def update_webhook(function, *args):
+    try:
+        gen = webhook.generation()
+        if gen:
+            function(*args, gen=gen)
+    except (OSError, sqlite3.Error) as error:
+        log(f"Webhook queue unavailable ({type(error).__name__})")
+
+
 def run():
     host = socket.gethostname()
     state = load_state()              # key -> {"last_sent": epoch, "message": str}
@@ -350,6 +361,7 @@ def run():
         limits = load_thresholds()
         confirmations, repeat_after = limits["alert_confirmations"], limits["alert_repeat_hours"] * 3600
         problems = collect(limits)
+        update_webhook(webhook.observe, problems, confirmations, repeat_after, started, heartbeat_due)
         for key in list(streak):
             if key not in problems:
                 log(f"cleared: {key}")
@@ -422,9 +434,10 @@ def main():
         send(f"[{host}] monitoring test email", "Test message from hp-z4-monitor-alerts.\n")
         print(f"Test email sent to {ALERT_TO}")
         return 0
-    if args.unit_failed and not ALERT_TO:
-        return 0
     if args.unit_failed:
+        update_webhook(webhook.one_event, "unit_failed", args.unit_failed, f"Monitoring unit failed: {args.unit_failed}")
+        if not ALERT_TO:
+            return 0
         send(f"[{host}] Monitoring unit failed: {args.unit_failed}",
              f"{args.unit_failed} failed on {host} at {time.strftime('%Y-%m-%d %H:%M %Z')} "
              "after repeated restarts. Monitoring or alerting may be down.\n\n"

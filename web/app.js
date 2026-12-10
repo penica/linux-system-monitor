@@ -550,6 +550,31 @@ function table(id, headers, rows) {
 }
 const td = (text, cls = "") => el("td", { class: cls, text: text ?? "–" });
 
+function renderWebhookStatus(webhook) {
+  if (!webhook?.enabled) return null;
+  let level = "good";
+  let label = "Delivering";
+  const details = [];
+  if (!webhook.sender_active) {
+    level = "critical";
+    label = "Sender unavailable";
+  } else if (webhook.failing_since != null || webhook.last_error) {
+    level = "critical";
+    label = "Delivery failing";
+    if (webhook.last_error) details.push(webhook.last_error);
+    if (webhook.failing_since) details.push(`since ${new Date(webhook.failing_since * 1000).toLocaleString()}`);
+  } else if (webhook.last_success == null) {
+    level = "neutral";
+    label = "Waiting for first delivery";
+  }
+  if (webhook.last_success) details.push(`last success ${new Date(webhook.last_success * 1000).toLocaleString()}`);
+  if (webhook.pending) details.push(`${webhook.pending} queued`);
+  if (webhook.dropped) details.push(`${webhook.dropped} dropped`);
+  return el("div", { class: `alert webhook ${level}`, id: "webhook-status" },
+    el("strong", { text: "Webhook" }), chip(level, label),
+    el("span", { class: "when", text: details.join(" · ") }));
+}
+
 function renderEvents(events) {
   const recent = events.slice(-25).reverse();
   table("events", [{ label: "Time" }, { label: "Type" }, { label: "Event" }], recent.map(ev => el("tr", {},
@@ -686,7 +711,12 @@ function renderStatus(s) {
     el("span", { text: `Alert emails cannot be sent: ${mail.last_error}` }),
     el("span", { class: "when", text: `since ${new Date(mail.error_since * 1000).toLocaleString()}`
       + (mail.last_ok ? ` · last success ${new Date(mail.last_ok * 1000).toLocaleString()}` : "") })));
-  alerts.replaceChildren(...(items.length ? items : [el("p", { class: "ok-line" }, chip("good", "OK"), " All system telemetry within safe thresholds.")]));
+  const webhookItem = renderWebhookStatus(s.alerts.webhook);
+  const alertNodes = items.length
+    ? [...items]
+    : [el("p", { class: "ok-line" }, chip("good", "OK"), " All system telemetry within safe thresholds.")];
+  if (webhookItem) alertNodes.push(webhookItem);
+  alerts.replaceChildren(...alertNodes);
 
   sectionStatus("general", generalOverall, confirmed ? `${confirmed} alert${confirmed > 1 ? "s" : ""}` : "Nominal");
 

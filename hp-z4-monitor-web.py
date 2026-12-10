@@ -34,6 +34,7 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.environ.get("COLLECT_PATH", str(Path(__file__).resolve().parent)))
 from http.cookies import SimpleCookie, CookieError
 from monitor_access_common import ENDPOINT, load, probe_proof
+import monitor_hook_queue
 import monitor_prometheus
 from monitor_auth import (
     Account,
@@ -557,6 +558,8 @@ class Sampler:
                 "problems": [],
                 "problem": f"alert service data unavailable ({error.__class__.__name__})",
             }
+
+        alerts["webhook"] = monitor_hook_queue.public_status()
 
         # Cooling: HP firmware sensors (hp-wmi-sensors). GPU fan stays in the GPU section.
         fans, temps = [], {}

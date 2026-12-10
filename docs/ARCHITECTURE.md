@@ -11,6 +11,7 @@
 | `web/` | Dashboard, account pages and the machine-readable API contract. Browser calls are relative to the configured path. |
 | `hp-z4-monitor-alerts.py`, `backup/` | Threshold alerts, optional email and a separately enabled backup timer. |
 | `monitor_access*.py` | Root-only provisioning, certificate discovery, proxy configuration ownership, HTTPS identity and access checks, and reconciliation after reloads. A scoped health proof is independent of administrator credentials. |
+| `monitor_hook_queue.py`, `monitor_webhook.py` | Persist independent alert occurrences and ordered deliveries through SQLite. The alerts and notify units enqueue events. A separate service identity reads its systemd credential and performs the POST. The web service reads sanitized runtime status. |
 | `monitor_dns.py` | Certbot authorization and cleanup hooks. Creates one Cloudflare TXT record, confirms the exact value externally and cleans up the record it created. |
 | `packaging/`, `build-deb.py` | Debian metadata, configuration wizard, lifecycle, explicit install manifest and signed APT publication. |
 

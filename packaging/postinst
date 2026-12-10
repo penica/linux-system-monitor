@@ -4,6 +4,10 @@ case "$1" in configure|reconfigure) ;; *) exit 0;; esac
 . /usr/share/debconf/confmodule
 getent group hp-z4-monitor >/dev/null || addgroup --system hp-z4-monitor
 getent passwd hp-z4-monitor >/dev/null || adduser --system --ingroup hp-z4-monitor --no-create-home --home /nonexistent hp-z4-monitor
+getent group hp-z4-monitor-hook >/dev/null || addgroup --system hp-z4-monitor-hook
+getent passwd hp-z4-monitor-hook >/dev/null || adduser --system --ingroup hp-z4-monitor-hook --no-create-home --home /nonexistent hp-z4-monitor-hook
+install -d -o root -g root -m 0755 /etc/linux-system-monitor
+install -d -o hp-z4-monitor-hook -g hp-z4-monitor-hook -m 2770 /var/lib/hp-z4-monitor-webhook
 install -d -o hp-z4-monitor -g hp-z4-monitor -m 0755 /etc/hp-z4-monitor
 install -d -o root -g root -m 0700 /etc/hp-z4-monitor-web
 python3 -I - <<'PY'
@@ -35,6 +39,10 @@ for unit in hp-z4-monitor-helper.service hp-z4-monitor-alerts.service hp-z4-moni
 done
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload
+    if [ -f /etc/linux-system-monitor/webhook.enabled ]; then
+        systemctl enable hp-z4-monitor-webhook.service >/dev/null
+        deb-systemd-invoke restart hp-z4-monitor-webhook.service
+    fi
     action=start
     if [ -n "${2:-}" ] || systemctl is-active --quiet hp-z4-monitor-web; then action=restart; fi
     deb-systemd-invoke "$action" hp-z4-monitor-helper.service hp-z4-monitor-alerts.service hp-z4-monitor-web.service

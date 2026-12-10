@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
+## 2.2.0
+
+- Added opt-in webhook delivery for confirmed alerts, reminders, resolutions, weekly heartbeat and systemd unit failures.
+- Added a persistent retry queue, root configuration and test commands, and delivery health in the Alerts view and status API.
+
 ## 2.1.0
 
 - Added `metrics/prometheus` for fleet scrapers. It reports freshness, collector status, CPU, memory, pressure, ECC, Intel and NVIDIA GPUs, filesystem space and network byte counters.

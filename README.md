@@ -1,6 +1,6 @@
 # Linux System Monitor
 
-A terminal and web dashboard for Linux servers and workstations across a fleet. Each machine hosts its own dashboard. Monitor CPU, memory, processes, disks, network interfaces, systemd services, Intel Xe GPUs and NVIDIA GPUs. The dashboard keeps historical measurements and can send alert email through a configured local MTA.
+A terminal and web dashboard for Linux servers and workstations across a fleet. Each machine hosts its own dashboard. Monitor CPU, memory, processes, disks, network interfaces, systemd services, Intel Xe GPUs and NVIDIA GPUs. The dashboard keeps historical measurements and can send alerts through a local mail server or an optional webhook.
 
 ## Install on Ubuntu 26.04 LTS
 
@@ -36,6 +36,7 @@ Check deployment with `sudo linux-system-monitor-setup status`. Change HTTPS set
 | --- | --- |
 | [Installation and operations](docs/INSTALL.md) | Requirements, files, proxy and ACME setup, credential recovery, backups, upgrades and removal |
 | [API reference](docs/API.md) · [OpenAPI 3.1](web/openapi.json) | Endpoints, authentication, examples, units and errors |
+| [Alert webhooks](docs/WEBHOOK.md) | Configure a receiver, test delivery and track alert resolution |
 | [Prometheus integration](docs/PROMETHEUS.md) | Fleet scrape setup, metric names, units, labels and alert rules |
 | [Code overview](docs/ARCHITECTURE.md) | Services, privilege boundaries and data flow |
 | [Contributing](CONTRIBUTING.md) | Development, testing and release process |

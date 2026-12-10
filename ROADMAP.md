@@ -25,13 +25,17 @@ Each version tag builds and tests the Debian package, publishes matching GitHub 
 
 The compatible native scrape endpoint, sample freshness, collector state and core host and GPU metrics ship in 2.1.0. The operational examples and metric contract are in the [Prometheus guide](docs/PROMETHEUS.md).
 
-## Candidate work after 2.1
+## Alert delivery in 2.2.0
+
+The opt-in generic webhook, independent queue, test command and operator-visible delivery status ship in 2.2.0. [Receiver contract](docs/WEBHOOK.md)
+
+## Candidate work after 2.2
 
 | Priority | Candidate | Acceptance signal |
 | --- | --- | --- |
 | Next | More telemetry and API compatibility fixtures | Extend native metrics to disk and service health. Publish representative JSON responses and check compatibility across minor releases. |
 | Next | Hardware coverage | Capture AMD and ARM fixtures for optional temperature sensors. |
-| Next | Useful alert destinations | An administrator can test a webhook and see delivery failures without losing local events. |
+| Later | Receiver presets, signing and routing | Operators can select a compatible format and verify signatures for supported receivers. |
 | Later | Sign-in audit and token lifecycle | Record redacted security events, expose token expiry/last use and verify revocation. |
 | Later | Customizable general view | Operators can select summary measurements while detail tabs and accessible navigation remain available. |
 

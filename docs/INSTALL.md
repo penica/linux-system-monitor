@@ -15,11 +15,11 @@ To review it first, download the script with `curl -fsSLo install-monitor.sh htt
 For a standalone installation:
 
 ```sh
-release=https://github.com/penica/linux-system-monitor/releases/download/v2.1.0
-curl -fLO "$release/linux-system-monitor_2.1.0-1_all.deb"
+release=https://github.com/penica/linux-system-monitor/releases/download/v2.2.0
+curl -fLO "$release/linux-system-monitor_2.2.0-1_all.deb"
 curl -fLO "$release/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./linux-system-monitor_2.1.0-1_all.deb
+sudo apt install ./linux-system-monitor_2.2.0-1_all.deb
 ```
 
 The checksum list covers both the primary package and the legacy transition package. For an offline upgrade from 1.1, download the matching hp-z4-monitor transition .deb as well, verify both files and pass both paths to apt install. Enroll the signed repository for ongoing updates, then use `sudo apt update && sudo apt upgrade`. Normal system update scheduling controls when an upgrade is installed. No separate updater daemon is required.
@@ -72,6 +72,10 @@ sudo linux-system-monitor-setup setup-code
 | /run/hp-z4-monitor | Helper telemetry including NVIDIA samples. |
 
 `hp-z4-monitor-helper.service`, `hp-z4-monitor-web.service` and `hp-z4-monitor-alerts.service` start on installation. SMART polling defaults to an empty list. Opt in using exact drive by-id, model and serial entries in drives.json. The web service runs unprivileged on 127.0.0.1:8098. Nginx scoped configuration uses /etc/nginx/hp-z4-monitor-managed.locations and, for new hosts, /etc/nginx/hp-z4-monitor-managed.site. A native or host-network Docker Caddy uses an ETag-guarded update to its local admin API at 127.0.0.1:2019. Keep this API reachable during route removal.
+
+## Alert webhooks
+
+Root can enable, test or disable an optional webhook with `linux-system-monitor-webhook`. The destination configuration belongs in `/etc/linux-system-monitor/webhook.json` with mode 0600. The durable delivery queue lives under `/var/lib/hp-z4-monitor-webhook/`. [Setup, rotation, delivery and recovery](WEBHOOK.md)
 
 ## Backup, restore and removal
 
