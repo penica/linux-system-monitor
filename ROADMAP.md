@@ -19,7 +19,7 @@ The public release series follows Semantic Versioning 2.0.0. The package version
 
 ## Distribution operations
 
-Each version tag builds and tests the Debian package, publishes matching GitHub Release assets and updates the signed APT repository. Validate a clean bootstrap and an APT upgrade from an earlier package as part of release acceptance.
+Each version tag builds and tests the Debian package, publishes matching GitHub Release assets and updates the signed APT repository. CI exercises fresh installation, a signed upgrade from the previous package, retained history, removal and purge on separate systemd VMs. Validate the public bootstrap and update path as part of release acceptance.
 
 ## Fleet monitoring in 2.1.0
 
@@ -29,7 +29,6 @@ The compatible native scrape endpoint, sample freshness, collector state and cor
 
 | Priority | Candidate | Acceptance signal |
 | --- | --- | --- |
-| First | Package lifecycle CI | Boot a disposable systemd guest and test a fresh install, signed upgrade from the previous release, removal and purge. |
 | Next | More telemetry and API compatibility fixtures | Extend native metrics to disk and service health. Publish representative JSON responses and check compatibility across minor releases. |
 | Next | Hardware coverage | Capture AMD and ARM fixtures for optional temperature sensors. |
 | Next | Useful alert destinations | An administrator can test a webhook and see delivery failures without losing local events. |
