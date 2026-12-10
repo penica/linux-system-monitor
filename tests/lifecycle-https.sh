@@ -21,13 +21,19 @@ CERT
         -CAcreateserial -days 7 -extfile "$tmp/extensions" -out "$tmp/server.crt"
     sudo install -m 0644 "$tmp/ca.crt" /usr/local/share/ca-certificates/monitor-ci.crt
     sudo update-ca-certificates
-    if [[ $proxy == caddy ]]; then sudo chgrp caddy "$tmp/server.key"; chmod 0640 "$tmp/server.key"; fi
+    sudo install -d -m 0755 /etc/ssl/monitor-ci
+    sudo install -m 0644 "$tmp/server.crt" /etc/ssl/monitor-ci/server.crt
+    sudo install -m 0600 "$tmp/server.key" /etc/ssl/monitor-ci/server.key
+    if [[ $proxy == caddy ]]; then
+        sudo chgrp caddy /etc/ssl/monitor-ci/server.key
+        sudo chmod 0640 /etc/ssl/monitor-ci/server.key
+    fi
     sudo systemctl start "$proxy"
 }
 activate_https() {
     sudo linux-system-monitor-setup request --proxy "$proxy" --tls files \
         --url https://monitor.example.test/monitor/ --networks 127.0.0.1/32 \
-        --cert "$tmp/server.crt" --key "$tmp/server.key"
+        --cert /etc/ssl/monitor-ci/server.crt --key /etc/ssl/monitor-ci/server.key
     sudo linux-system-monitor-setup apply
     sudo linux-system-monitor-setup status | jq -e '.status == "ready"'
 }

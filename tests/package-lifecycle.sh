@@ -76,6 +76,8 @@ if [[ $leg == upgrade ]]; then
     baseline=2.3.1-1
     apt_get install -y "linux-system-monitor=$baseline"
     prefix=$(basename "$(dirname "$(readlink -f /usr/bin/linux-system-monitor)")")
+    # The 2.x transition package has the name of the previous runtime directory.
+    apt_get install -y "$prefix=$baseline"
     verify_running "${baseline%-*}" "$prefix"
     # Direct dpkg upgrades must leave the baseline installed and operational.
     if sudo dpkg --unpack "dist/linux-system-monitor_${package}_all.deb"; then exit 1; fi
