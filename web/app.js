@@ -841,7 +841,10 @@ function renderStatus(s) {
   }
   if (s.cpu.control_temp != null) {
     const alertEnabled = s.cpu.pkg_temp == null && th.cpu_control_temp_alert > 0;
-    const note = alertEnabled ? `fan-control scale · alert at ${th.cpu_control_temp_alert} °C` : "fan-control scale";
+    let note = "fan-control scale";
+    if (s.cpu.pkg_temp == null) {
+      note += alertEnabled ? ` · alert at ${th.cpu_control_temp_alert} °C` : " · CPU alert off (enable in Settings)";
+    }
     cpuTiles.push(tile("Fan control (Tctl)", fmt.temp(s.cpu.control_temp), note, alertEnabled ? cpuTempLvl : null));
   }
 

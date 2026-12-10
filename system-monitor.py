@@ -82,7 +82,11 @@ def cpu_temperature_rows(thermal, limits):
         value = thermal["control_temp"]
         threshold = limits["cpu_control_temp_alert"]
         triggered = measured is None and threshold > 0 and value >= threshold
-        rows.append(("  Fan control (Tctl) ", (f"{value:g} C", "high" if triggered else "dim")))
+        row = ("  Fan control (Tctl) ", (f"{value:g} C", "high" if triggered else "dim"))
+        if measured is None:
+            alert_state = f"alert at {threshold:g} C" if threshold else "CPU alert off (enable in Settings)"
+            row += (f"  {alert_state}",)
+        rows.append(row)
     if measured is None and thermal["control_temp"] is None:
         rows.append(("  CPU temperature unavailable (no readable package or die sensor)",))
     if len(thermal["packages"]) > 1:
