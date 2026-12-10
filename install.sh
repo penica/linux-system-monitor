@@ -9,7 +9,14 @@ fi
 [ "$(id -u)" = 0 ] || { echo "Run the installer with sudo sh." >&2; exit 1; }
 case "$(dpkg --print-architecture)" in amd64|arm64) ;; *) echo "Unsupported APT architecture" >&2; exit 1;; esac
 command -v curl >/dev/null || { echo "Install curl and ca-certificates first." >&2; exit 1; }
-if ! command -v gpg >/dev/null; then apt-get update; apt-get -y install gpg; fi
+install_input=/dev/null
+if ( : </dev/tty ) 2>/dev/null; then install_input=/dev/tty; fi
+install_packages() {
+    # Under sudo, APT can receive SIGTTOU while restoring its nested terminal.
+    # Let dpkg and debconf use the existing terminal for their prompts.
+    apt-get -o Dpkg::Use-Pty=0 install -y "$@" <"$install_input"
+}
+if ! command -v gpg >/dev/null; then apt-get update; install_packages gpg; fi
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 base=https://raw.githubusercontent.com/penica/linux-system-monitor
@@ -28,8 +35,4 @@ Signed-By: /etc/apt/keyrings/linux-system-monitor.asc
 EOF
 install -m644 "$tmp/monitor.sources" /etc/apt/sources.list.d/linux-system-monitor.sources
 apt-get update -o APT::Update::Error-Mode=any
-if ( : </dev/tty ) 2>/dev/null; then
-    apt-get install -y linux-system-monitor </dev/tty
-else
-    apt-get install -y linux-system-monitor </dev/null
-fi
+install_packages linux-system-monitor

@@ -135,4 +135,11 @@ if [[ $leg == upgrade ]]; then
     verify_removal hp-z4-monitor linux-system-monitor
 else
     verify_removal linux-system-monitor
+
+    # Exercise the checkout's bootstrap with job control and a real sudo TTY.
+    # The public archive supplies the package for this separate installation.
+    sudo rm -- "$source_dir/lsm-ci-candidate.list"
+    timeout --kill-after=5s 180s script -qec \
+        'bash -mo pipefail -c "cat ./install.sh | sudo -n --preserve-env=DEBIAN_FRONTEND sh"' /dev/null
+    [[ $(dpkg-query -W -f='${Status}' linux-system-monitor) == "install ok installed" ]]
 fi
