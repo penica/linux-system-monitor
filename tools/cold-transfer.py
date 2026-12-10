@@ -228,11 +228,28 @@ def unit_states(prefix):
             raise ValueError(f"Review custom unit state {enabled} for {unit} before upgrading.")
         path = Path(props["FragmentPath"])
         # Released systemd versions can install a global service.d hardening policy.
-        overrides = [s for s in props["DropInPaths"].split() if (unit + ".d/") in s or prefix in s]
-        if overrides or (enabled != "masked" and path.resolve().parent != Path("/usr/lib/systemd/system")):
-            raise ValueError(f"Review local overrides for {unit} before upgrading. See docs/UPGRADE.md.")
-        states[suffix] = {"enabled": enabled, "active": props["ActiveState"] in
-                          ("active", "activating", "reloading")}
+        if enabled != "masked" and path.resolve().parent != Path("/usr/lib/systemd/system"):
+            raise ValueError(f"Review replaced unit {unit} before upgrading. See docs/UPGRADE.md.")
+        state = {"enabled": enabled, "active": props["ActiveState"] in ("active", "activating", "reloading")}
+        # Host-wide service.d policies apply to the renamed units automatically.
+        # Read per-unit files directly so masked units retain their local overrides.
+        directory = Path("/etc/systemd/system") / (unit + ".d")
+        for dropin in props["DropInPaths"].split():
+            if prefix in dropin and Path(dropin).parent != directory:
+                raise ValueError(f"Review custom unit drop-in {dropin} before upgrading.")
+        for file in sorted(directory.glob("*.conf")):
+            info = file.lstat()
+            if (file.resolve() != file or not stat.S_ISREG(info.st_mode) or info.st_uid != 0
+                    or info.st_mode & 0o022):
+                raise ValueError(f"Review nonstandard unit override {file} before upgrading.")
+            content = file.read_text()
+            if prefix in content:
+                raise ValueError(f"Update legacy paths in {file} before upgrading. See docs/UPGRADE.md.")
+            target = directory.with_name(f"{NAME}-{suffix}.d") / file.name
+            if target.is_symlink() or target.exists() or target.parent.resolve() != target.parent:
+                raise ValueError(f"Review existing unit override target {target} before upgrading.")
+            state.setdefault("overrides", {})[file.name] = {"content": content, "mode": stat.S_IMODE(info.st_mode)}
+        states[suffix] = state
     return states
 
 
@@ -241,6 +258,12 @@ def restore_units(prefix, states):
     for suffix, state in states.items():
         unit = prefix + "-" + suffix
         enabled = state["enabled"]
+        if prefix == NAME:
+            for name, override in state.get("overrides", {}).items():
+                if Path(name).name != name or not name.endswith(".conf") or suffix not in UNITS:
+                    raise ValueError("Invalid unit drop-in in migration snapshot.")
+                target = Path("/etc/systemd/system") / (unit + ".d") / name
+                private_file(target, override["content"], override["mode"])
         if enabled in ("enabled", "disabled", "masked"):
             verb = {"enabled": "enable", "disabled": "disable", "masked": "mask"}[enabled]
             subprocess.run(["systemctl", "--no-reload", verb, unit], check=True)

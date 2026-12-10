@@ -87,6 +87,9 @@ if [[ $leg != fresh ]]; then
     fi
     verify_running "${baseline%-*}" "$prefix"
     if [[ $leg == upgrade-local ]]; then
+        sudo install -d -m 0755 "/etc/systemd/system/$prefix-web.service.d"
+        printf '[Service]\nCPUWeight=73\n' | sudo tee "/etc/systemd/system/$prefix-web.service.d/local.conf" >/dev/null
+        sudo systemctl daemon-reload
         sudo systemctl disable --now "$prefix-alerts.service"
     fi
 fi
@@ -100,7 +103,21 @@ if [[ $leg == upgrade ]]; then
     done
     [[ -n $history_ts ]]
     prepare_https
-    activate_https
+    if [[ $proxy == caddy ]]; then
+        lineage="/etc/letsencrypt/live/$prefix-monitor.example.test"
+        sudo install -d -m 0755 "$lineage"
+        sudo cp -p /etc/ssl/monitor-ci/{server.crt,server.key} "$lineage/"
+        sudo mv "$lineage/server.crt" "$lineage/fullchain.pem"
+        sudo mv "$lineage/server.key" "$lineage/privkey.pem"
+        hook="/var/lib/$prefix-acme/dns-hook"
+        sudo install -D -m 0700 "/usr/lib/$prefix/monitor_dns.py" "$hook"
+        printf '%s\n' disposable-dns-test-token | sudo linux-system-monitor-setup cloudflare-credential --url https://monitor.example.test/monitor/ --zone example.test
+        sudo linux-system-monitor-setup request --proxy caddy --tls cloudflare-dns --agree-tos --email operator@example.test --url https://monitor.example.test/monitor/ --networks 127.0.0.1/32
+        sudo linux-system-monitor-setup apply
+        sudo sha256sum "$hook" "/etc/$prefix-acme/monitor.example.test.json" > "$tmp/renewal.sha256"
+    else
+        activate_https
+    fi
     account_check seed
     original_cert=$(openssl s_client -connect monitor.example.test:443 -servername monitor.example.test </dev/null 2>/dev/null | openssl x509 -fingerprint -sha256 -noout)
     sudo systemctl enable --now "$prefix-access.timer"
@@ -152,6 +169,7 @@ if [[ $leg == upgrade-local ]]; then
     [[ $(systemctl is-enabled linux-system-monitor-alerts.service) == disabled ]]
     if systemctl is-active --quiet linux-system-monitor-alerts.service; then exit 1; fi
     sudo test ! -e /etc/linux-system-monitor-system/web-endpoint.json
+    [[ $(systemctl show linux-system-monitor-web.service -p CPUWeight --value) == 73 ]]
 fi
 read_api --retry 8 --retry-all-errors --retry-delay 1 "$base/metrics/prometheus" > "$tmp/native.prom"
 promtool check metrics < "$tmp/native.prom"
@@ -172,6 +190,7 @@ if [[ $leg == upgrade ]]; then
     sudo test -f /var/lib/linux-system-monitor-import.applied/manifest.json
     read_api "$base/api/config" | jq -e '.values.fs_warn_percent == 79'
     account_check migrated
+    if [[ $proxy == caddy ]]; then sudo sha256sum -c "$tmp/renewal.sha256"; fi
     sudo linux-system-monitor-setup apply
     account_check migrated
     sudo linux-system-monitor-setup status | jq -e '.status == "ready"'
