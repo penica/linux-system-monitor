@@ -164,7 +164,8 @@ diff -qr --exclude=__pycache__ "$unpacked/usr/lib/linux-system-monitor" /usr/lib
 alias_file=/usr/lib/modprobe.d/linux-system-monitor-hwmon.conf
 sensor_alias=wmi:8F1F6435-9F42-42C8-BADC-0E9424F20C9A
 [[ $(dpkg-query -S "$alias_file") == "linux-system-monitor: $alias_file" ]]
-modprobe --showconfig | grep -Fx "alias $sensor_alias hp_wmi_sensors" > "$tmp/module-alias"
+# kmod normalizes hyphens to underscores when it prints configuration.
+modprobe --showconfig | tr '-' '_' | grep -Fx "alias ${sensor_alias//-/_} hp_wmi_sensors" > "$tmp/module-alias"
 verify_running "$version"
 read_api() {
     local opts=()
