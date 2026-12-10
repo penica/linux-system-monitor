@@ -23,6 +23,7 @@ import os
 from pathlib import Path
 import smtplib
 import socket
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -342,7 +343,7 @@ def update_webhook(function, *args):
         gen = webhook.generation()
         if gen:
             function(*args, gen=gen)
-    except (OSError, webhook.sqlite3.Error) as error:
+    except (OSError, sqlite3.Error) as error:
         log(f"Webhook queue unavailable ({type(error).__name__})")
 
 

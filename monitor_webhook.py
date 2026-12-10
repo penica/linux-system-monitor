@@ -234,8 +234,9 @@ def admin(command):
         raise ConfigError("Run this command as root.")
     if command == "status":
         report = queue.public_status()
-        if queue.CONFIG.is_file():
-            report["destination_host"] = read_config(queue.CONFIG, root_owned=True)[0].hostname
+        source = APPLIED if report["enabled"] else queue.CONFIG
+        if source.is_file():
+            report["destination_host"] = read_config(source, root_owned=True)[0].hostname
         print(json.dumps(report, indent=2))
         return 0
     if command == "test":
@@ -250,6 +251,7 @@ def admin(command):
         if command == "disable":
             queue.ENABLED.unlink(missing_ok=True)
             subprocess.run(["systemctl", "disable", "--now", UNIT], check=True)
+            APPLIED.unlink(missing_ok=True)
             if gen and as_sender("_prepare", ""):
                 raise ConfigError("Could not clear the webhook queue.")
             print("Webhook disabled.")
