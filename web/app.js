@@ -283,12 +283,27 @@ function timeLabel(t, span) {
   return d.toLocaleDateString([], { day: "numeric", month: "short" });
 }
 
+function cpuThermalLevel(cpu, thresholds) {
+  if (cpu.pkg_temp != null) {
+    return level(cpu.pkg_temp, thresholds.cpu_temp_warn ?? 80, thresholds.cpu_temp_alert ?? 95);
+  }
+  if (cpu.control_temp != null && thresholds.cpu_control_temp_alert > 0) {
+    return cpu.control_temp >= thresholds.cpu_control_temp_alert ? "critical" : "good";
+  }
+  return "neutral";
+}
+
 // ------------------------------------------------------------ chart definitions
 function chartDefs(status) {
+  const tempSeries = [{ key: "cpu.temp", label: "Package / die" }];
+  const hasControl = status.cpu.control_temp != null || status.cpu.packages?.some(p => p.source === "k10temp");
+  if (hasControl) tempSeries.push({ key: "cpu.tctl", label: "Fan control (Tctl)" });
+
   const defs = [
     { group: "cpu", title: "Usage", subtitle: `All ${status.cpu.count} logical CPUs, percent`, format: fmt.pct, max: 100,
       series: [{ key: "cpu.total", label: "CPU" }] },
-    { group: "cpu", title: "Package temperature", subtitle: "°C", format: fmt.temp, series: [{ key: "cpu.temp", label: "Package" }] },
+    { group: "cpu", title: "CPU temperature", subtitle: hasControl ? "Measured and fan-control scales · °C" : "Package / die · °C",
+      format: fmt.temp, series: tempSeries },
     { group: "cpu", title: "Average clock", subtitle: "GHz across all cores", format: fmt.ghz, series: [{ key: "cpu.freq", label: "Clock" }] },
     { group: "memory", title: "RAM and swap used", subtitle: "Percent of capacity", format: fmt.pct, max: 100,
       series: [{ key: "mem.used_pct", label: "RAM" }, { key: "swap.used_pct", label: "Swap" }] },
@@ -597,7 +612,7 @@ function renderStatus(s) {
 
   // ---- levels used by tiles and section chips
   const th = s.thresholds || {};
-  const cpuLvl = level(s.cpu.total, 70, 90), cpuTempLvl = level(s.cpu.pkg_temp, th.cpu_temp_warn ?? 80, th.cpu_temp_alert ?? 95);
+  const cpuLvl = level(s.cpu.total, 70, 90), cpuTempLvl = cpuThermalLevel(s.cpu, th);
   const memLvl = level(s.memory.used_pct, 85, 95);
   const swapRaw = level(s.memory.swap_pct, 80, 95);
   const swapLvl = swapRaw === "critical" && (s.pressure.memory_some || 0) < 10 ? "warning" : swapRaw;
@@ -720,9 +735,20 @@ function renderStatus(s) {
 
   sectionStatus("general", generalOverall, confirmed ? `${confirmed} alert${confirmed > 1 ? "s" : ""}` : "Nominal");
 
+  let cpuTempSub = "";
+  if (s.cpu.pkg_temp != null) {
+    const kind = s.cpu.temp_kind === "die" ? s.cpu.temp_label || "die" : "package";
+    cpuTempSub = `${kind} ${fmt.temp(s.cpu.pkg_temp)}`;
+  } else if (s.cpu.control_temp != null) {
+    cpuTempSub = `Tctl ${fmt.temp(s.cpu.control_temp)}`;
+  } else {
+    cpuTempSub = "temperature unavailable";
+  }
+  const cpuTileSub = `${cpuTempSub} · ${s.cpu.count} logical CPUs`;
+
   // General KPI summary tiles
   document.getElementById("tiles").replaceChildren(
-    tile("CPU Load", fmt.pct(s.cpu.total), `package ${fmt.temp(s.cpu.pkg_temp)} · ${s.cpu.count} cores`, cpuOverall, "cpu"),
+    tile("CPU Load", fmt.pct(s.cpu.total), cpuTileSub, cpuOverall, "cpu"),
     tile("Fans & Ambient", cool.available ? `${cool.fans.length - fanFaults.length} / ${cool.fans.length} OK` : "–",
       `ambient ${fmt.temp(cool.ambient)}`, coolLvl, "cooling"),
     tile("RAM Used", fmt.pct(s.memory.used_pct), `swap ${fmt.pct(s.memory.swap_pct)} · ECC ${ecc ? ecc.ce + ecc.ue : "–"}`, memOverall, "memory"),
@@ -736,11 +762,26 @@ function renderStatus(s) {
   // General snapshot tables
   const hwTable = document.getElementById("general-hw-table");
   if (hwTable) {
+    let cpuHwTemp = "";
+    if (s.cpu.pkg_temp != null) {
+      const label = s.cpu.temp_kind === "die" ? (s.cpu.temp_label || "die") : "package";
+      cpuHwTemp = ` · ${label} ${fmt.temp(s.cpu.pkg_temp)}`;
+      if (s.cpu.control_temp != null) {
+        cpuHwTemp += ` (Tctl ${fmt.temp(s.cpu.control_temp)})`;
+      }
+    } else if (s.cpu.control_temp != null) {
+      cpuHwTemp = ` · Tctl ${fmt.temp(s.cpu.control_temp)} (control scale)`;
+    } else {
+      cpuHwTemp = " · temperature unavailable";
+    }
+    const pkgCountStr = (s.cpu.packages && s.cpu.packages.length > 1) ? ` (${s.cpu.packages.length} sensor devices)` : "";
+    const procDesc = `${s.cpu.count} logical CPUs${pkgCountStr}${cpuHwTemp} · ${fmt.ghz(s.cpu.freq_avg)} avg`;
+
     const hwRows = [
       el("tr", {}, td("Host"), td(s.host)),
       el("tr", {}, td("Uptime"), td(`up ${fmt.duration(s.uptime)}`)),
       el("tr", {}, td("Load average"), td(s.load.map(v => v.toFixed(2)).join(" · "))),
-      el("tr", {}, td("Processor"), td(`${s.cpu.count} logical cores · pkg ${fmt.temp(s.cpu.pkg_temp)} · ${fmt.ghz(s.cpu.freq_avg)} avg`)),
+      el("tr", {}, td("Processor"), td(procDesc)),
       el("tr", {}, td("Memory"), td(`${fmt.pct(s.memory.used_pct)} used (${fmt.bytes(s.memory.available)} avail / ${fmt.bytes(s.memory.total)})`)),
       el("tr", {}, td("GPU accelerator"), td(`${gpu.name}${gpu.available ? ` · ${fmt.temp(gpu.temp)} · VRAM ${fmt.bytes(vramUsed)}` : " (unavailable)"}`)),
       el("tr", {}, td("Primary storage (/)"), td(root ? `${fmt.pct(root.used_pct)} used (${fmt.bytes(root.free)} free of ${fmt.bytes(root.total)})` : "–")),
@@ -765,13 +806,76 @@ function renderStatus(s) {
 
   // ---- CPU
   sectionStatus("cpu", cpuOverall);
-  document.getElementById("cpu-desc").textContent = `${s.cpu.count} logical CPUs · load ${s.load.map(v => v.toFixed(2)).join(" ")}`;
-  document.getElementById("cpu-tiles").replaceChildren(
+  const cpuDescParts = [
+    `${s.cpu.count} logical CPUs`,
+    `load ${s.load.map(v => v.toFixed(2)).join(" ")}`,
+  ];
+  if (s.cpu.packages && s.cpu.packages.length > 1) {
+    cpuDescParts.push(`${s.cpu.packages.length} sensor devices`);
+  }
+  if (s.cpu.temp_source) {
+    cpuDescParts.push(s.cpu.temp_source);
+  }
+  if (s.cpu.pkg_temp == null && s.cpu.control_temp == null) {
+    cpuDescParts.push("package or die reading unavailable");
+  }
+  document.getElementById("cpu-desc").textContent = cpuDescParts.join(" · ");
+
+  const cpuTiles = [
     tile("Usage", fmt.pct(s.cpu.total), `${s.cpu.count} logical CPUs`, cpuLvl),
-    tile("Package temperature", fmt.temp(s.cpu.pkg_temp), `hottest core ${fmt.temp(s.cpu.core_temp_max)}`, cpuTempLvl),
+  ];
+
+  if (s.cpu.pkg_temp != null) {
+    const measuredTitle = s.cpu.temp_kind === "die" ? "Die temperature" : (s.cpu.temp_kind === "package" ? "Package temperature" : "CPU temperature");
+    const mSubParts = [];
+    if (s.cpu.core_temp_max != null) mSubParts.push(`hottest core ${fmt.temp(s.cpu.core_temp_max)}`);
+    if (s.cpu.temp_label) mSubParts.push(s.cpu.temp_label);
+    if (s.cpu.temp_source) mSubParts.push(s.cpu.temp_source);
+    cpuTiles.push(tile(measuredTitle, fmt.temp(s.cpu.pkg_temp), mSubParts.join(" · "), cpuTempLvl));
+  } else if (s.cpu.control_temp == null) {
+    cpuTiles.push(tile("CPU temperature", "Unavailable", "no readable package or die sensor", null));
+  }
+
+  if (s.cpu.pkg_temp == null && s.cpu.core_temp_max != null) {
+    cpuTiles.push(tile("Hottest core", fmt.temp(s.cpu.core_temp_max), "Intel core sensor"));
+  }
+  if (s.cpu.control_temp != null) {
+    const alertEnabled = s.cpu.pkg_temp == null && th.cpu_control_temp_alert > 0;
+    const note = alertEnabled ? `fan-control scale · alert at ${th.cpu_control_temp_alert} °C` : "fan-control scale";
+    cpuTiles.push(tile("Fan control (Tctl)", fmt.temp(s.cpu.control_temp), note, alertEnabled ? cpuTempLvl : null));
+  }
+
+  cpuTiles.push(
     tile("Clock", fmt.ghz(s.cpu.freq_avg), `max ${fmt.ghz(s.cpu.freq_max)}`),
-    tile("Load average", s.load[0].toFixed(2), `5 min ${s.load[1].toFixed(2)} · 15 min ${s.load[2].toFixed(2)}`),
+    tile("Load average", s.load[0].toFixed(2), `5 min ${s.load[1].toFixed(2)} · 15 min ${s.load[2].toFixed(2)}`)
   );
+
+  document.getElementById("cpu-tiles").replaceChildren(...cpuTiles);
+
+  const pkgsPanel = document.getElementById("cpu-packages-panel");
+  if (pkgsPanel) {
+    const pkgs = s.cpu.packages || [];
+    if (pkgs.length > 1 || pkgs.some(p => p.ccd_max != null)) {
+      pkgsPanel.hidden = false;
+      table("cpu-packages-table", [
+        { label: "Sensor device" },
+        { label: "Kind" },
+        { label: "Sensor" },
+        { label: "Measured", num: true },
+        { label: "Control (Tctl)", num: true },
+        { label: "CCD Max", num: true },
+      ], pkgs.map(p => el("tr", {},
+        td(`${p.source} ${p.id}`),
+        td(p.kind ? (p.kind === "die" ? "Die" : p.kind === "package" ? "Package" : "Control") : "–"),
+        td(p.label || "–"),
+        td(fmt.temp(p.temp), "num"),
+        td(fmt.temp(p.control_temp), "num"),
+        td(fmt.temp(p.ccd_max), "num")
+      )));
+    } else {
+      pkgsPanel.hidden = true;
+    }
+  }
   table("cpu-table", [{ label: "Process" }, { label: "CPU", num: true }, { label: "PID", num: true }, { label: "User" }, { label: "Unit" }],
     (s.top_cpu || []).map(p => el("tr", {}, td(p.comm), td(fmt.pct(p.cpu), "num"), td(String(p.pid), "num"),
       td(p.user, "dim"), td(p.unit, "dim"))));
