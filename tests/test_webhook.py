@@ -245,3 +245,77 @@ class ConfigTests(unittest.TestCase):
             )
             with self.assertRaises(hook.ConfigError):
                 hook.read_config(p)
+
+
+class IntegrationContracts(unittest.TestCase):
+    def test_email_and_webhook_failures_are_independent(self):
+        class EndOfCheck(Exception):
+            pass
+
+        for fail_email in (True, False):
+            with self.subTest(fail_email=fail_email), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                db_path = folder / "queue.sqlite3"
+                q.initialize(db_path, "gen", 9000)
+                original = q.observe
+
+                def simulate(*args, gen):
+                    if fail_email:
+                        return original(*args, gen=gen, path=db_path)
+                    raise q.sqlite3.OperationalError("fixture failure")
+
+                limits = dict(
+                    alerts.load_thresholds(), alert_confirmations=1, alert_repeat_hours=24
+                )
+                with patch.object(alerts, "STATE", folder / "email.json"), patch.object(
+                    alerts, "ACTIVE", folder / "active.json"
+                ), patch.object(
+                    alerts, "collect", return_value={"example": "Example"}
+                ), patch.object(
+                    alerts, "load_thresholds", return_value=limits
+                ), patch.object(
+                    alerts, "ALERT_TO", "operator@example.test"
+                ), patch.object(
+                    alerts, "heartbeat_due", return_value=False
+                ), patch.object(
+                    q, "generation", return_value="gen"
+                ), patch.object(
+                    q, "observe", side_effect=simulate
+                ), patch.object(
+                    alerts, "send", side_effect=OSError("test mail failure") if fail_email else None
+                ) as send, patch.object(
+                    alerts, "log"
+                ), patch.object(
+                    alerts.time, "sleep", side_effect=EndOfCheck
+                ):
+                    with self.assertRaises(EndOfCheck):
+                        alerts.run()
+                send.assert_called_once()
+                active = json.loads((folder / "active.json").read_text())
+                self.assertEqual(active["problems"][0]["last_sent"] is None, fail_email)
+                self.assertNotIn("webhook", active)
+                with q.transaction(db_path) as db:
+                    self.assertEqual(
+                        db.execute("SELECT count(*) FROM events").fetchone()[0], int(fail_email)
+                    )
+
+    def test_event_field_contract(self):
+        import uuid
+
+        schema = json.loads(
+            (Path(__file__).resolve().parents[1] / "docs/webhook.schema.json").read_text()
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "queue.sqlite3"
+            q.initialize(path, "gen", 1)
+            with q.transaction(path) as db:
+                for kind in schema["properties"]["type"]["enum"]:
+                    q.enqueue(db, kind, "example", "Something\nhappened", 2)
+                for row in db.execute("SELECT payload FROM events"):
+                    event = json.loads(row[0])
+                    self.assertEqual(set(event), set(schema["required"]))
+                    self.assertEqual(event["schema_version"], 1)
+                    self.assertEqual(event["monitor_version"], q.VERSION)
+                    self.assertNotIn("\n", event["text"])
+                    uuid.UUID(event["event_id"])
+                    uuid.UUID(event["occurrence_id"])

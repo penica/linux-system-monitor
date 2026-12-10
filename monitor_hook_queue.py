@@ -2,6 +2,8 @@
 
 from contextlib import contextmanager, closing
 import json
+import os
+import stat
 from pathlib import Path
 import socket
 import sqlite3
@@ -16,6 +18,7 @@ VERSION = (Path(__file__).resolve().parent / "VERSION").read_text().strip()
 LIMIT = 200
 MAX_AGE = 86400
 EMPTY = {
+    "loaded_at": None,
     "last_success": None,
     "last_failure": None,
     "last_error": None,
@@ -37,7 +40,12 @@ def public_status():
     result = dict(EMPTY, enabled=bool(gen), configured=CONFIG.is_file(), sender_active=False)
     if gen:
         try:
-            row = json.loads(STATUS.read_text())
+            fd = os.open(STATUS, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as stream:
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_size > 8192:
+                    return result
+                row = json.loads(stream.read(8193))
             if row["generation"] == gen:
                 result.update({k: row[k] for k in EMPTY})
                 result["sender_active"] = time.time() - row["updated"] < 35
@@ -58,9 +66,11 @@ def transaction(path=DATABASE):
 
 def initialize(path, gen, now):
     with transaction(path) as db:
-        db.execute("""CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1),
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1),
             generation TEXT, heartbeat REAL, last_success REAL, last_failure REAL,
-            last_error TEXT, failing_since REAL, dropped INTEGER NOT NULL DEFAULT 0)""")
+            last_error TEXT, failing_since REAL, retry_at REAL NOT NULL DEFAULT 0, dropped INTEGER NOT NULL DEFAULT 0)"""
+        )
         db.execute("""CREATE TABLE IF NOT EXISTS incidents (key TEXT PRIMARY KEY, message TEXT,
             occurrence TEXT, since REAL, hits INTEGER, misses INTEGER, queued REAL)""")
         db.execute(
@@ -72,6 +82,7 @@ def initialize(path, gen, now):
         )
         row = db.execute("SELECT generation FROM state").fetchone()
         if row and row[0] == gen:
+            db.execute("UPDATE state SET retry_at=0")
             db.execute("UPDATE events SET next_try=? WHERE next_try>?", (now, now))
             return
         for table in ("events", "incidents", "tests", "state"):
@@ -182,6 +193,12 @@ def head(db, now):
         discard(db, ident, "expired")
     db.execute("DELETE FROM tests WHERE created<?", (now - MAX_AGE,))
     row = db.execute("SELECT * FROM events ORDER BY (kind='test') DESC, seq LIMIT 1").fetchone()
+    if (
+        row
+        and row["kind"] != "test"
+        and db.execute("SELECT retry_at FROM state").fetchone()[0] > now
+    ):
+        return None
     return row if row and row["next_try"] <= now else None
 
 
@@ -189,7 +206,9 @@ def finish(db, row, now, error, delay):
     if not db.execute("SELECT 1 FROM events WHERE id=?", (row["id"],)).fetchone():
         return
     if error is None:
-        db.execute("UPDATE state SET last_success=?,last_error=NULL,failing_since=NULL", (now,))
+        db.execute(
+            "UPDATE state SET last_success=?,last_error=NULL,failing_since=NULL,retry_at=0", (now,)
+        )
         db.execute("UPDATE tests SET result='delivered' WHERE id=?", (row["id"],))
         db.execute("DELETE FROM events WHERE id=?", (row["id"],))
         if row["kind"] == "test":
@@ -202,6 +221,7 @@ def finish(db, row, now, error, delay):
         if delay is None or row["kind"] == "test":
             discard(db, row["id"], error)
         else:
+            db.execute("UPDATE state SET retry_at=?", (now + delay,))
             db.execute(
                 "UPDATE events SET next_try=?,attempts=attempts+1 WHERE id=?",
                 (now + delay, row["id"]),

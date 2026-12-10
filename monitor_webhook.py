@@ -5,7 +5,6 @@ import argparse
 from datetime import timezone
 from email.utils import parsedate_to_datetime
 import fcntl
-import hashlib
 import http.client
 import ipaddress
 import json
@@ -30,7 +29,7 @@ import monitor_hook_queue as queue
 
 UNIT = "hp-z4-monitor-webhook.service"
 IDENTITY = "hp-z4-monitor-hook"
-APPLIED = queue.CONFIG.with_name("webhook.destination")
+APPLIED = queue.CONFIG.with_name("webhook.applied")
 MAX_DELAY = 1800
 
 
@@ -167,6 +166,14 @@ def atomic(path, value, mode):
 def serve():
     config = read_config(Path(os.environ["CREDENTIALS_DIRECTORY"]) / "destination")
     gen = queue.generation()
+    loaded = time.time()
+
+    def publish():
+        with queue.transaction() as db:
+            status = dict(queue.snapshot(db, time.time()), loaded_at=loaded)
+        atomic(queue.STATUS, json.dumps(status), 0o644)
+
+    publish()
     while gen and queue.generation() == gen:
         with queue.transaction() as db:
             if not queue.matches(db, gen):
@@ -177,9 +184,7 @@ def serve():
             with queue.transaction() as db:
                 if queue.matches(db, gen):
                     queue.finish(db, event, time.time(), error, delay)
-        with queue.transaction() as db:
-            status = queue.snapshot(db, time.time())
-        atomic(queue.STATUS, json.dumps(status), 0o644)
+        publish()
         time.sleep(1)
 
 
@@ -249,19 +254,28 @@ def admin(command):
                 raise ConfigError("Could not clear the webhook queue.")
             print("Webhook disabled.")
             return 0
-        target, _ = read_config(queue.CONFIG, root_owned=True)
-        digest = hashlib.sha256(target.geturl().encode()).hexdigest()
-        previous = APPLIED.read_text().strip() if APPLIED.exists() else ""
-        if not gen or digest != previous:
+        target, authorization = read_config(queue.CONFIG, root_owned=True)
+        previous = read_config(APPLIED, root_owned=True)[0] if APPLIED.exists() else None
+        if not gen or target != previous:
             queue.ENABLED.unlink(missing_ok=True)
-            subprocess.run(["systemctl", "stop", UNIT], check=True)
             gen = str(uuid.uuid4())
+        # Stop any in-flight use of the old credential before releasing retry backoff.
+        subprocess.run(["systemctl", "stop", UNIT], check=True)
         if as_sender("_prepare", gen):
             raise ConfigError("Could not prepare webhook storage.")
-        atomic(APPLIED, digest, 0o600)
+        atomic(APPLIED, json.dumps({"url": target.geturl(), "authorization": authorization}), 0o600)
         atomic(queue.ENABLED, gen, 0o644)
         subprocess.run(["systemctl", "enable", UNIT], check=True)
+        started = time.time()
         subprocess.run(["systemctl", "restart", UNIT], check=True)
+        for _ in range(40):
+            if (queue.public_status()["loaded_at"] or 0) >= started:
+                break
+            time.sleep(0.25)
+        else:
+            raise ConfigError(
+                "The sender did not confirm configuration loading. Check service status."
+            )
         print("Webhook enabled.")
         return 0
 

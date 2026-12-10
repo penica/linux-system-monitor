@@ -9,7 +9,7 @@ if [ "$1" = purge ]; then
         db_purge
         db_stop
     fi
-    rm -f /etc/linux-system-monitor/webhook.json /etc/linux-system-monitor/webhook.enabled /etc/linux-system-monitor/webhook.destination /etc/linux-system-monitor/.webhook.lock
+    rm -f /etc/linux-system-monitor/webhook.json /etc/linux-system-monitor/webhook.enabled /etc/linux-system-monitor/webhook.applied /etc/linux-system-monitor/.webhook.lock
     rmdir --ignore-fail-on-non-empty /etc/linux-system-monitor 2>/dev/null || true
     rm -rf -- /var/lib/hp-z4-monitor-webhook /run/hp-z4-monitor-webhook
     access=/var/lib/hp-z4-monitor-access

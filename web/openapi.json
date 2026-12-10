@@ -2285,6 +2285,13 @@
           "dropped": {
             "type": "integer",
             "minimum": 0
+          },
+          "loaded_at": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Unix seconds when the sender loaded its configuration"
           }
         },
         "required": [
@@ -2296,7 +2303,8 @@
           "failing_since",
           "last_error",
           "pending",
-          "dropped"
+          "dropped",
+          "loaded_at"
         ]
       }
     }

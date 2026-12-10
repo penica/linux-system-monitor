@@ -51,6 +51,7 @@ def main():
             event = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             assert self.headers["Idempotency-Key"] == event["event_id"]
             assert self.headers["Authorization"].startswith("Bearer fixture")
+            assert self.path == "/private-fixture", "Sender used an unapplied destination"
             requests.append((self.headers["Authorization"], event))
             self.send_response(403 if rejected else 204)
             self.end_headers()
@@ -75,6 +76,12 @@ def main():
         write("/etc/hp-z4-monitor-system/services.list", name + "\n")
         write("/etc/hp-z4-monitor/thresholds.json", '{"alert_confirmations":1}\n')
         root("systemctl", "daemon-reload")
+        # Edits are drafts. Restarting the service must still use the applied URL.
+        draft = dict(config, url=f"http://127.0.0.1:{server.server_port}/different-target")
+        write(config_path, json.dumps(draft), "0600")
+        root("systemctl", "restart", "hp-z4-monitor-webhook")
+        root(cli, "test")
+        assert requests[-1][1]["type"] == "test"
         rejected = True
         root("systemctl", "restart", "hp-z4-monitor-alerts")
 

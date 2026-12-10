@@ -23,7 +23,7 @@ unset MONITOR_TOKEN
 | GET `metrics` | Legacy exposition with one series label per available reading. |
 | GET `metrics/prometheus` | Prometheus metric families in base units, including sample freshness and collector state. See the [scrape configuration and metric reference](PROMETHEUS.md). |
 
-Once sampling starts, `api/status` includes `alerts.webhook` with configured, enabled, sender_active, pending, dropped, last_success, last_failure, failing_since and last_error. Times are Unix seconds or null. Receiver credentials and URL are private. The [webhook guide](WEBHOOK.md) documents the outgoing event schema, headers, retry and deduplication contract.
+Once sampling starts, `api/status` includes `alerts.webhook` with configured, enabled, sender_active, loaded_at, pending, dropped, last_success, last_failure, failing_since and last_error. Times are Unix seconds or null. Receiver credentials and URL are private. The [webhook guide](WEBHOOK.md) documents the outgoing event schema, headers, retry and deduplication contract.
 
 The browser uses `auth/state`, `auth/setup`, `auth/login` and `auth/logout`. WebAuthn uses the paired `login-begin`/`login-finish` and `register-begin`/`register-finish` endpoints. Preserve cookies between begin and finish. The browser supplies the public-key credential response. Challenges expire after two minutes. Account changes require a session established in the last five minutes. Sessions expire after 12 hours or a service restart. Password changes and passkey removal invalidate prior sessions. The OpenAPI file lists request bodies for password, passkey and token management. Read-only tokens authorize telemetry and metrics only.
 

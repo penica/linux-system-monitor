@@ -32,7 +32,7 @@ sudo linux-system-monitor-webhook status
 
 The test sends one synthetic event ahead of queued alerts and waits up to fifteen seconds for its result. Exit code 0 confirms receiver acceptance. A failed test is discarded. Exit code 2 means the webhook is disabled. Normal alert events retry independently. The root status command includes the configured destination hostname. In the dashboard's Alerts view, the delivery status shows pending and dropped counts, last success and any current failure. Only root can configure a destination or send a test.
 
-To rotate an authorization header, edit the configuration and run `enable` again. The sender reloads the systemd credential and retries queued events for the same URL. **Changing the URL starts a new delivery history.** Pending events and open occurrences from the previous destination are cleared. Active problems can generate a new alert after confirmation.
+To rotate an authorization header, edit the configuration and run `enable` again. The command validates the draft, saves a separate root-only applied copy and confirms that the sender loaded it. Service restarts use the applied copy. The sender reloads the systemd credential and retries queued events for the same URL. **Changing the URL starts a new delivery history.** Pending events and open occurrences from the previous destination are cleared. Active problems can generate a new alert after confirmation.
 
 ```sh
 sudo linux-system-monitor-webhook disable
