@@ -8,15 +8,16 @@ Use this cold transfer for the **same logical server**. Keep the public HTTPS ho
 
 Start from the packaged 2.3.1 release. For an older installation, first follow the [2.3.1 installation guide](https://github.com/penica/linux-system-monitor/blob/v2.3.1/docs/INSTALL.md). Take a recoverable system snapshot, including systemd overrides and masks, the TLS proxy and its persistent volumes, the entire Certbot configuration, renewal hooks, DNS credentials and APT sources. Retain the old package and record enabled units, the HTTPS URL/path, CIDRs, certificate expiry, a history timestamp and a working account/API login. The regular history backup covers only part of this data.
 
-Get the transfer tool from the verified 3.x Debian package. On the source server, replace PACKAGE with the downloaded file; verify SHA256SUMS before extracting it.
+Get the transfer tool from the verified 3.x Debian package. On the source server, set PACKAGE to the downloaded file and verify SHA256SUMS before extracting it. Use a private root-owned directory for the utility.
 
 ```sh
-dpkg-deb -x "$PACKAGE" /tmp/monitor-v3-tools
+tools_dir=$(sudo mktemp -d /root/monitor-v3-tools.XXXXXXXX)
+sudo dpkg-deb -x "$PACKAGE" "$tools_dir"
 prefix=$(basename "$(dirname "$(readlink -f /usr/bin/linux-system-monitor)")")
 systemctl list-unit-files "$prefix-*" --no-pager
 sudo systemctl stop "$prefix-access.timer" "$prefix-backup.timer"
 sudo systemctl stop "$prefix-*.service"
-sudo python3 -I /tmp/monitor-v3-tools/usr/lib/linux-system-monitor/cold-transfer.py export /root/monitor-transfer
+sudo python3 -I "$tools_dir/usr/lib/linux-system-monitor/cold-transfer.py" export /root/monitor-transfer
 ```
 
 Choose a new, empty export path on each attempt. A complete export has a manifest and verified SQLite copies. Keep the directory private. The tool copies history, the account and API-token database, the webhook queue and settings, SMART baselines, alerts, thresholds, mail defaults, unit watch list, drive allowlist, backup settings and the web setup secret when present. It updates references to the monitor's own units in the watch list and active incident keys. Historical event payloads retain the names recorded at the time. The saved `https-plan.json` records the previous routing choices. TLS keys, raw proxy configuration, renewal material and systemd overrides belong to the separate system backup.
