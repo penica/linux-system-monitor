@@ -43,6 +43,21 @@ Priority: optional
 Description: Transitional package for Linux System Monitor
  Upgrades existing hp-z4-monitor installations to the fleet-wide package.
 
+Package: hp-z4-monitor
+Version: 2.2.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.2.0-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.2.0-1_all.deb
+Size: 742
+MD5sum: 57a434269776466fc143d052cd60c7f5
+SHA1: cf18dc26f0457f675f8a73b386e1338f4ffad654
+SHA256: 1674cc4bb1f91248f79d28d16cd98cbb6014df7a1723fdaf0d9791c36b560ba0
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
 Package: linux-system-monitor
 Version: 2.0.0-1
 Architecture: all
@@ -99,6 +114,27 @@ Size: 97734
 MD5sum: 8792eac9064c3914b409c136fa949894
 SHA1: cbfec7f110959723e604ea0d806fe346173cf8f3
 SHA256: 877982de066debea97ddef9c0e0f8149aeea4eaa98fd5dd17158da5f3d1bc409
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
+Package: linux-system-monitor
+Version: 2.2.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.2.0-1_all.deb
+Size: 107344
+MD5sum: 432237941d3547dcfc9d55d3b967dc58
+SHA1: 58c2ce1bf32926f3d9535403a663a4da36569c4a
+SHA256: 505c5e860c46d2b899d1cd5e72943e555583c87b6221101a309990c34546556a
 Section: admin
 Priority: optional
 Homepage: https://github.com/penica/linux-system-monitor
