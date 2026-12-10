@@ -21,12 +21,17 @@ The public release series follows Semantic Versioning 2.0.0. The package version
 
 Each version tag builds and tests the Debian package, publishes matching GitHub Release assets and updates the signed APT repository. Validate a clean bootstrap and an APT upgrade from an earlier package as part of release acceptance.
 
-## Candidate work after 2.0
+## Fleet monitoring in 2.1.0
+
+The compatible native scrape endpoint, sample freshness, collector state and core host and GPU metrics ship in 2.1.0. The operational examples and metric contract are in the [Prometheus guide](docs/PROMETHEUS.md).
+
+## Candidate work after 2.1
 
 | Priority | Candidate | Acceptance signal |
 | --- | --- | --- |
-| Next | Public API compatibility fixtures and native Prometheus metric families | Published response examples continue to parse across minor releases and Prometheus validates the exposition. |
-| Next | Package lifecycle CI and hardware coverage | Exercise a signed upgrade, removal and fresh install in a systemd guest. Capture AMD and ARM fixtures for optional temperature sensors. |
+| First | Package lifecycle CI | Boot a disposable systemd guest and test a fresh install, signed upgrade from the previous release, removal and purge. |
+| Next | More telemetry and API compatibility fixtures | Extend native metrics to disk and service health. Publish representative JSON responses and check compatibility across minor releases. |
+| Next | Hardware coverage | Capture AMD and ARM fixtures for optional temperature sensors. |
 | Next | Useful alert destinations | An administrator can test a webhook and see delivery failures without losing local events. |
 | Later | Sign-in audit and token lifecycle | Record redacted security events, expose token expiry/last use and verify revocation. |
 | Later | Customizable general view | Operators can select summary measurements while detail tabs and accessible navigation remain available. |

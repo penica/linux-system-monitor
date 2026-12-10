@@ -4,7 +4,7 @@ Open an issue for a reproducible problem or proposed change. Include the distrib
 
 Create a branch from main and open a pull request. Describe the user-visible behavior and the checks you ran. Preserve existing API contracts across compatible releases. Update the changelog, API reference and installation guide when their contracts change. Use fixtures for provider and authenticator tests.
 
-On Ubuntu 26.04 install git, python3, python3-fido2, python3-dnspython, dpkg-dev and nodejs, then run:
+On Ubuntu 26.04 install git, python3, python3-fido2, python3-dnspython, dpkg-dev, promtool and nodejs, then run:
 
 ```sh
 ./install.sh --check
@@ -14,6 +14,8 @@ bash -n backup/hp-z4-monitor-backup.sh
 ```
 
 Rehearse lifecycle or HTTPS changes on a disposable systemd machine. Exercise a first install, an upgrade, both proxy types where affected, loss and restoration of the route, and removal. For account changes test a fresh browser session, passkey enrollment and login, revocation and last-method protection.
+
+The scrape tests run `promtool check metrics` on CPU-only, Intel, mixed-GPU and missing-sensor fixtures. When deliberately adding a metric, review its name, type, unit and labels against the reference and update the mixed-host fixture.
 
 ## Releases
 

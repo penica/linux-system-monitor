@@ -9,7 +9,8 @@ Serves the dashboard and JSON API on 127.0.0.1:8098. Nginx can proxy it to a man
   GET /api/history?series=a,b&range=SECONDS
   GET /api/series           series names and latest values
   GET /api/events?range=SECONDS
-  GET /metrics              Prometheus text format
+  GET /metrics              legacy series-label exposition
+  GET /metrics/prometheus   native Prometheus metric families
   GET /api/config           threshold definitions and current values
   POST /api/config          change thresholds (nginx basic auth plus a shared header secret)
 """
@@ -33,6 +34,7 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.environ.get("COLLECT_PATH", str(Path(__file__).resolve().parent)))
 from http.cookies import SimpleCookie, CookieError
 from monitor_access_common import ENDPOINT, load, probe_proof
+import monitor_prometheus
 from monitor_auth import (
     Account,
     AuthError,
@@ -643,11 +645,13 @@ def make_handler(sampler, history):
         def log_message(self, *args):
             pass
 
-        def send(self, code, body, content_type="application/json", cache="no-store"):
+        def send(self, code, body, content_type="application/json", cache="no-store", *, retry_after=None):
             data = body if isinstance(body, bytes) else body.encode()
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
+            if retry_after is not None:
+                self.send_header("Retry-After", str(retry_after))
             for cookie in getattr(self, "response_cookies", ()):
                 self.send_header("Set-Cookie", cookie)
             self.send_header("Cache-Control", cache)
@@ -771,7 +775,7 @@ def make_handler(sampler, history):
                 if path in ("/", "/index.html", "/login.html", "/account.html"):
                     return self.static("login.html")
                 if not (
-                    (path.startswith("/api/") or path == "/metrics")
+                    (path.startswith("/api/") or path in ("/metrics", "/metrics/prometheus"))
                     and account.api_reader(self.headers.get("Authorization", ""))
                 ):
                     raise AuthError(401, "Sign in to the monitor.")
@@ -814,6 +818,13 @@ def make_handler(sampler, history):
                         ],
                     }
                 )
+            if path == "/metrics/prometheus":
+                status = sampler.status
+                if status.get("starting"):
+                    return self.send(503, "Waiting for the first host sample.\n", "text/plain; charset=utf-8",
+                                     retry_after=SAMPLE)
+                return self.send(200, monitor_prometheus.render(status, VERSION, now, SAMPLE),
+                                 monitor_prometheus.CONTENT_TYPE)
             if path == "/metrics":
                 lines = [
                     "# HELP hp_z4_monitor Latest Linux system monitor sample, one series label per metric",

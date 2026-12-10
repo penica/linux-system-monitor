@@ -6,6 +6,7 @@
 | `hp_z4_monitor_collect.py`, `hp_z4_monitor_nvidia.py` | Shared sensors and GPU sampling. NVIDIA devices are tracked by UUID. |
 | `hp-z4-monitor-helper.py` | Privileged telemetry collector. Validates the explicit SMART drive allowlist. Serves sampled state through runtime files. |
 | `hp-z4-monitor-web.py` | Unprivileged loopback HTTP service, sampling, SQLite history tiers, static assets and telemetry API. |
+| `monitor_prometheus.py` | Renders one completed sampler snapshot for Prometheus. Scrapes read cached measurements and report their freshness. |
 | `monitor_auth.py` | Single administrator account. SQLite stores scrypt password verifiers, registered public-key credentials and token hashes. Sessions and WebAuthn challenges are bounded, short-lived process state. Yubico python-fido2 verifies challenge, exact origin, RP ID, user verification and the assertion signature. |
 | `web/` | Dashboard, account pages and the machine-readable API contract. Browser calls are relative to the configured path. |
 | `hp-z4-monitor-alerts.py`, `backup/` | Threshold alerts, optional email and a separately enabled backup timer. |

@@ -9,6 +9,10 @@ Run the checks in CONTRIBUTING.md before release. Publish the tested .deb and SH
 
 Use the coder pane for integration and releases, the designer pane for assigned UI work, and the planner pane for advice on the roadmap and future features. Record inter-pane requests and replies in the private coordination log. Keep the public changelog, dashboard version and API documentation aligned with the release.
 
+For expansion requests, consult the planning-only pane, record the agreed scope and acceptance criteria, then implement and verify the feature in the same assignment.
+
+Preserve the legacy /metrics output. Native Prometheus family names, units, types and label keys are public 2.x contracts. Check the scrape fixtures with promtool.
+
 ## Child DOX Index
 
 The root owns the application, packaging, tests and documentation.
