@@ -39,6 +39,24 @@ if [ -f "$applied/apt-upgrade.json" ] && [ ! -e "$applied/units-restored" ]; the
     echo "2.x data imported. Recovery snapshot: $applied"
     exit 0
 fi
+# On routine upgrades, preserve manually stopped/disabled/masked units and
+# the saved HTTPS plan, including deployments configured through the CLI.
+case "${2:-}" in
+    3.*)
+        if [ -f /var/lib/linux-system-monitor-upgrading-v3 ] && [ "${DEBCONF_RECONFIGURE:-}" != 1 ]; then
+            if [ -d /run/systemd/system ]; then
+                systemctl daemon-reload
+                for unit in helper alerts web webhook; do
+                    if systemctl is-active --quiet "linux-system-monitor-$unit.service"; then
+                        deb-systemd-invoke restart "linux-system-monitor-$unit.service"
+                    fi
+                done
+            fi
+            unlink /var/lib/linux-system-monitor-upgrading-v3
+            exit 0
+        fi
+        ;;
+esac
 for unit in linux-system-monitor-helper.service linux-system-monitor-alerts.service linux-system-monitor-web.service; do
     if deb-systemd-helper --quiet was-enabled "$unit"; then
         deb-systemd-helper enable "$unit" >/dev/null
@@ -57,11 +75,7 @@ if [ -d /run/systemd/system ]; then
     deb-systemd-invoke "$action" linux-system-monitor-helper.service linux-system-monitor-alerts.service linux-system-monitor-web.service
 fi
 
-if [ -z "${2:-}" ] || [ "${DEBCONF_RECONFIGURE:-}" = 1 ]; then
-    /usr/lib/linux-system-monitor/web-configure
-elif [ -e "$applied/manifest.json" ] && [ ! -e "$applied/apt-upgrade.json" ] && [ ! -e /var/lib/linux-system-monitor-access/desired.json ]; then
-    /usr/lib/linux-system-monitor/web-configure
-fi
+/usr/lib/linux-system-monitor/web-configure
 timer=linux-system-monitor-access.timer
 access=/var/lib/linux-system-monitor-access
 if [ -f "$access/desired.json" ]; then

@@ -16,6 +16,7 @@ import tempfile
 
 NAME = "linux-system-monitor"
 INCOMING = Path("/var/lib/linux-system-monitor-import")
+JOURNAL = Path("/var/lib/linux-system-monitor-upgrade.json")
 UNITS = ("helper.service", "web.service", "alerts.service", "webhook.service",
          "access.service", "access.timer", "backup.service", "backup.timer")
 # Portable filename, absolute source/destination template, owner, mode.
@@ -139,7 +140,7 @@ def export(folder, *, units=None):
         meta = folder / "apt-upgrade.json"
         meta.write_text(json.dumps({"prefix": prefix, "units": units, "access": access}) + "\n")
         hashes[meta.name] = digest(meta)
-    # This file is for the operator. Recreate and validate the route with the 3.x wizard.
+    # Also retain the route plan for a manual restore to a replacement server.
     desired = Path(f"/var/lib/{prefix}-access/desired.json")
     if desired.is_file():
         shutil.copyfile(desired, folder / "https-plan.json")
@@ -247,19 +248,53 @@ def restore_units(prefix, states):
             active.append(unit)
     subprocess.run(["systemctl", "daemon-reload"], check=True)
     if active:
-        subprocess.run(["deb-systemd-invoke", "start", *active], check=True)
+        subprocess.run(["systemctl", "start", *active], check=True)
+
+
+def check_free_space(prefix):
+    # The source copy stays in place. Account for the private snapshot and the
+    # installed copies, including SQLite WAL contents and separate /etc mounts.
+    volumes = {}
+    for filename, template, _, _ in FILES:
+        path = Path(template.format(prefix))
+        if path.is_file():
+            size = path.stat().st_size
+            wal = Path(str(path) + "-wal")
+            if filename.endswith(".sqlite3") and wal.is_file():
+                size += wal.stat().st_size
+            for directory in (INCOMING.parent, Path(template.format(NAME)).parent):
+                while not directory.is_dir():
+                    directory = directory.parent
+                dev = directory.stat().st_dev
+                volumes[dev] = (directory, volumes.get(dev, (None, 0))[1] + size)
+    for directory, total in volumes.values():
+        required = total + 8 * 1024 * 1024
+        if shutil.disk_usage(directory).free < required:
+            raise ValueError(f"Free at least {required // 1048576 + 1} MiB on the filesystem containing {directory} before upgrading.")
 
 
 def prepare_upgrade():
     prefix = installed_prefix()
     # Refuse to merge with an independent 3.x installation or a manual import.
-    for path in (INCOMING, INCOMING.with_name(INCOMING.name + ".applied"),
+    for path in (INCOMING.with_name(INCOMING.name + ".applied"),
                  Path(f"/etc/{NAME}-system/web-endpoint.json"), Path(f"/var/lib/{NAME}-access"),
                  Path(f"/etc/{NAME}-web/write.secret"), Path(f"/etc/{NAME}-thresholds/thresholds.json"),
                  *(Path(template.format(NAME)) for name, template, _, _ in FILES if name.endswith(".sqlite3"))):
         if path.exists() or path.is_symlink():
             raise ValueError(f"Existing migration or 3.x state at {path}. See docs/UPGRADE.md.")
-    states = unit_states(prefix)
+    check_free_space(prefix)
+    if JOURNAL.exists():
+        saved = json.loads(JOURNAL.read_text())
+        if saved["prefix"] != prefix:
+            raise ValueError(f"Unrelated upgrade journal at {JOURNAL}")
+        states = saved["units"]
+        if INCOMING.exists() and not (INCOMING / "apt-upgrade.json").exists():
+            raise ValueError(f"Manual import at {INCOMING}. Review it before retrying.")
+    else:
+        if INCOMING.exists() or INCOMING.is_symlink():
+            raise ValueError(f"An import already exists at {INCOMING}. See docs/UPGRADE.md.")
+        states = unit_states(prefix)
+        private_file(JOURNAL, json.dumps({"prefix": prefix, "units": states}), 0o600)
     with tempfile.TemporaryDirectory(dir=INCOMING.parent, prefix=".monitor-upgrade-") as work:
         staging = Path(work) / "snapshot"
         try:
@@ -272,22 +307,26 @@ def prepare_upgrade():
             for suffix, state in states.items():
                 if state["enabled"] == "enabled":
                     subprocess.run(["systemctl", "--no-reload", "disable", prefix + "-" + suffix], check=True)
+            if INCOMING.exists():
+                INCOMING.rename(Path(work) / "previous")
             staging.rename(INCOMING)
         except BaseException:
-            restore_units(prefix, states)
+            abort_upgrade()
             raise
 
 
 def abort_upgrade():
     # dpkg calls the new postrm if unpack fails and the old package is reinstated.
-    meta = INCOMING / "apt-upgrade.json"
-    if meta.is_file():
-        state = json.loads(meta.read_text())
-        if installed_prefix() != state["prefix"]:
-            raise ValueError("Original monitor package must be restored before restarting its units.")
-        restore_units(state["prefix"], state["units"])
+    if not JOURNAL.exists():
+        return
+    state = json.loads(JOURNAL.read_text())
+    if installed_prefix() != state["prefix"]:
+        raise ValueError("Restore the original monitor package before restarting its units.")
+    restore_units(state["prefix"], state["units"])
+    if (INCOMING / "apt-upgrade.json").is_file():
         with tempfile.TemporaryDirectory(dir=INCOMING.parent, prefix=".aborted-monitor-") as work:
             INCOMING.rename(Path(work) / "snapshot")
+    JOURNAL.unlink()
 
 
 def private_file(path, content, mode):
@@ -333,6 +372,7 @@ def finish_upgrade():
         return
     state = json.loads(meta.read_text())
     restore_units(NAME, state["units"])
+    JOURNAL.unlink(missing_ok=True)
     (done / "units-restored").touch(mode=0o600)
 
 

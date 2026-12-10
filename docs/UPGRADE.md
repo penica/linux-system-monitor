@@ -70,3 +70,7 @@ The installer verifies checksums, assigns the target service identities and impo
 - Confirm the helper, alerts, web and any configured webhook service work. Check webhook status and delivery, and reapply any reviewed unit overrides, masks or disabled services. Test the configured backup mount and job before re-enabling `linux-system-monitor-backup.timer`. Check `apt-cache policy linux-system-monitor` for the `v3` suite.
 
 For rollback, stop the target and restore the pre-cutover system snapshot, previous APT source, proxy state and certificate material together. Restart the previously enabled units and confirm the original URL and history. Preserve any post-cutover samples separately before restoring an earlier snapshot.
+
+## Standalone installations predating the signed 2.x archive
+
+The original 1.x package has a different package identity. First install the two matching 2.3.1-1 packages from the signed stable suite together, then use the normal APT upgrade above. For an unpackaged service copied by hand, use its project recovery procedure before installing a Debian package.

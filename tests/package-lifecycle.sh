@@ -4,7 +4,7 @@ set -euo pipefail
 
 leg=${1:?expected fresh or upgrade}
 case "$leg" in
-    fresh|upgrade-v3) ;;
+    fresh|upgrade-v3|upgrade-local) ;;
     upgrade-nginx|upgrade-caddy|upgrade-early) proxy=${leg#upgrade-}; leg=upgrade ;;
     *) exit 2 ;;
 esac
@@ -42,7 +42,10 @@ verify_running() {
         sleep 1
     done
     curl -fsS "$base/api/version" | jq -e --arg v "$expected" '.version == $v'
-    for unit in helper alerts web; do systemctl is-active "$prefix-$unit"; done
+    for unit in helper alerts web; do
+        if [[ $leg == upgrade-local && $expected == "$version" && $unit == alerts ]]; then continue; fi
+        systemctl is-active "$prefix-$unit"
+    done
 }
 
 verify_removal() {
@@ -79,10 +82,13 @@ if [[ $leg != fresh ]]; then
     apt_get update -o APT::Update::Error-Mode=any
     apt_get install -y "linux-system-monitor=$baseline"
     prefix=$(basename "$(dirname "$(readlink -f /usr/bin/linux-system-monitor)")")
-    if [[ $leg == upgrade && $proxy == nginx ]]; then
+    if [[ $leg == upgrade && ${proxy:-} == nginx ]]; then
         apt_get install -y "$prefix=$baseline"
     fi
     verify_running "${baseline%-*}" "$prefix"
+    if [[ $leg == upgrade-local ]]; then
+        sudo systemctl disable --now "$prefix-alerts.service"
+    fi
 fi
 if [[ $leg == upgrade ]]; then
     history_url="$base/api/history?series=cpu.total&range=600"
@@ -128,7 +134,7 @@ if [[ $leg == fresh ]]; then
     apt_get install -y linux-system-monitor
 else
     sudo --preserve-env=DEBIAN_FRONTEND apt -y -o "Dir::Etc::sourcelist=$source_dir/lsm-ci-candidate.list" -o Dir::Etc::sourceparts=- upgrade
-    if [[ $leg == upgrade && $proxy == nginx ]]; then
+    if [[ $leg == upgrade && ${proxy:-} == nginx ]]; then
         [[ $(dpkg-query -W -f='${Version}' "$prefix") == 2.3.2-1 ]]
     fi
 fi
@@ -142,6 +148,11 @@ read_api() {
     if [[ $leg == upgrade ]]; then opts=(-H "Authorization: Bearer $(cat "$tmp/reader-token")"); fi
     curl -fsS "${opts[@]}" "$@"
 }
+if [[ $leg == upgrade-local ]]; then
+    [[ $(systemctl is-enabled linux-system-monitor-alerts.service) == disabled ]]
+    if systemctl is-active --quiet linux-system-monitor-alerts.service; then exit 1; fi
+    sudo test ! -e /etc/linux-system-monitor-system/web-endpoint.json
+fi
 read_api --retry 8 --retry-all-errors --retry-delay 1 "$base/metrics/prometheus" > "$tmp/native.prom"
 promtool check metrics < "$tmp/native.prom"
 grep -Fqx "sysmon_build_info{version=\"$version\"} 1" "$tmp/native.prom"

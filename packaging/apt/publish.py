@@ -6,10 +6,10 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 import gzip
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
-import os
 import tempfile
 
 parser = argparse.ArgumentParser()
@@ -31,6 +31,8 @@ for package in args.packages:
     if dest.exists() and dest.read_bytes() != source.read_bytes():
         raise SystemExit("Package version already exists with different contents.")
     shutil.copyfile(source, dest)
+
+
 def update_transition():
     # 2.x sometimes installed an empty compatibility package with an exact
     # dependency. Lift that constraint once, keeping manual/automatic APT marks.
@@ -49,6 +51,15 @@ def update_transition():
             control.write_text(fields.replace("Version: 2.3.1-1\n", "Version: 2.3.2-1\n").replace(
                 "Depends: linux-system-monitor (= 2.3.1-1)", "Depends: linux-system-monitor (>= 2.3.1-1)"
             ))
+            preinst = package / "DEBIAN/preinst"
+            preinst.write_text("""#!/bin/sh
+set -eu
+if [ "$1" = upgrade ] && dpkg --compare-versions "$2" lt 2.0; then
+    echo "Install the signed 2.3.1-1 packages first to migrate a standalone 1.x installation." >&2
+    exit 1
+fi
+""")
+            preinst.chmod(0o755)
             subprocess.run(["dpkg-deb", "--root-owner-group", "--build", package, dest], check=True,
                            env={**os.environ, "SOURCE_DATE_EPOCH": "1796774400"})
         return
