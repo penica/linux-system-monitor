@@ -2,12 +2,12 @@ Origin: Linux System Monitor
 Label: Linux System Monitor
 Suite: stable
 Codename: stable
-Date: Wed, 09 Dec 2026 23:26:34 GMT
+Date: Thu, 10 Dec 2026 00:09:16 GMT
 Architectures: amd64 arm64
 Components: main
 Acquire-By-Hash: yes
 SHA256:
- 750d59af78479b7d6ac1460fb420cb23d00a5cf90745e326b9342496d2f3405c 3432 main/binary-amd64/Packages
- a49492d9481bd43a37cf1a36fcf1d6c3878f1f9f08f6d0f0e7ef11d233959d54 1130 main/binary-amd64/Packages.gz
- 750d59af78479b7d6ac1460fb420cb23d00a5cf90745e326b9342496d2f3405c 3432 main/binary-arm64/Packages
- a49492d9481bd43a37cf1a36fcf1d6c3878f1f9f08f6d0f0e7ef11d233959d54 1130 main/binary-arm64/Packages.gz
+ 1b876f41e340b53cc59a7351a5a4a2803f9f15c53ef2aba2768321b91146ae8e 5148 main/binary-amd64/Packages
+ d00d12a7299595e72f764e9889d77f58f152fd5a9d613b6fa74e4ff7f7638f68 1351 main/binary-amd64/Packages.gz
+ 1b876f41e340b53cc59a7351a5a4a2803f9f15c53ef2aba2768321b91146ae8e 5148 main/binary-arm64/Packages
+ d00d12a7299595e72f764e9889d77f58f152fd5a9d613b6fa74e4ff7f7638f68 1351 main/binary-arm64/Packages.gz
