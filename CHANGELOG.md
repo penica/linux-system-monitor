@@ -4,7 +4,7 @@ Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the
 
 ## Unreleased
 
-- Fixed the online installer hanging after a piped installation under sudo when APT received SIGTTOU while restoring the terminal. The fix also covers installation of the GnuPG prerequisite.
+- Fixed the online installer leaving APT suspended during a piped installation under sudo when APT flushed input or restored the terminal. The fix also covers installation of the GnuPG prerequisite.
 
 ## 2.3.1
 

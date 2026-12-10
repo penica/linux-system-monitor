@@ -139,19 +139,8 @@ else
     # Exercise the checkout's bootstrap with job control and a real sudo TTY.
     # The public archive supplies the package for this separate installation.
     sudo rm -- "$source_dir/lsm-ci-candidate.list"
-    (
-        sleep 30
-        sudo ps -eo pid,ppid,pgid,sid,tpgid,stat,tty,wchan:24,comm --forest
-        for pid in $(pgrep -x apt-get) $(pgrep -x dpkg); do
-            sudo cat "/proc/$pid/syscall" || true
-            sudo awk '{print $1, $2, $3, "exit code", $52}' "/proc/$pid/stat" || true
-        done
-        systemctl list-jobs --no-pager
-    ) &
-    diagnostics=$!
     timeout --kill-after=5s 180s script -qec \
         'bash -mo pipefail -c "cat ./install.sh | sudo -n --preserve-env=DEBIAN_FRONTEND sh"' /dev/null
-    kill "$diagnostics" 2>/dev/null || true
     [[ $(dpkg-query -W -f='${Status}' linux-system-monitor) == "install ok installed" ]]
-    grep -Eq '^Commandline: apt-get .*Dpkg::Use-Pty=0 .*linux-system-monitor$' /var/log/apt/history.log
+    grep -Eq '^Commandline: apt-get .*Dpkg::Use-Pty=0 .*DPkg::FlushSTDIN=0 .*linux-system-monitor$' /var/log/apt/history.log
 fi

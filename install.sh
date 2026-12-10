@@ -12,9 +12,9 @@ command -v curl >/dev/null || { echo "Install curl and ca-certificates first." >
 install_input=/dev/null
 if ( : </dev/tty ) 2>/dev/null; then install_input=/dev/tty; fi
 install_packages() {
-    # Under sudo, APT can receive SIGTTOU while restoring its nested terminal.
-    # Let dpkg and debconf use the existing terminal for their prompts.
-    apt-get -o Dpkg::Use-Pty=0 install -y "$@" <"$install_input"
+    # With a piped sudo command, restoring a nested PTY or draining stdin
+    # can stop APT with SIGTTOU or SIGTTIN. Leave the input to debconf.
+    apt-get -o Dpkg::Use-Pty=0 -o DPkg::FlushSTDIN=0 install -y "$@" <"$install_input"
 }
 if ! command -v gpg >/dev/null; then apt-get update; install_packages gpg; fi
 tmp=$(mktemp -d)
