@@ -76,7 +76,7 @@ if [[ $leg != fresh ]]; then
     sudo install -m 644 packaging/apt/archive-key.asc "$key_dir/lsm-ci-public.asc"
     suite=stable
     baseline=2.3.1-1
-    if [[ $leg == upgrade-v3 ]]; then suite=v3; baseline=3.0.0-1; fi
+    if [[ $leg == upgrade-v3 ]]; then suite=v3; baseline=3.0.1-1; fi
     if [[ ${proxy:-} == early ]]; then baseline=2.0.0-1; proxy=nginx; fi
     echo "deb [signed-by=$key_dir/lsm-ci-public.asc] https://raw.githubusercontent.com/penica/linux-system-monitor/apt $suite main" | sudo tee "$public_source" >/dev/null
     apt_get update -o APT::Update::Error-Mode=any
@@ -159,6 +159,12 @@ fi
 unpacked="$tmp/unpacked"
 dpkg-deb -x "dist/linux-system-monitor_${package}_all.deb" "$unpacked"
 diff -qr --exclude=__pycache__ "$unpacked/usr/lib/linux-system-monitor" /usr/lib/linux-system-monitor
+# Kernel modules are host-specific. Validate kmod resolution using the installed
+# package without loading a driver on the hosted VM.
+alias_file=/usr/lib/modprobe.d/linux-system-monitor-hwmon.conf
+sensor_alias=wmi:8F1F6435-9F42-42C8-BADC-0E9424F20C9A
+[[ $(dpkg-query -S "$alias_file") == "linux-system-monitor: $alias_file" ]]
+modprobe --showconfig | grep -Fx "alias $sensor_alias hp_wmi_sensors" > "$tmp/module-alias"
 verify_running "$version"
 read_api() {
     local opts=()

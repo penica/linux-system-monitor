@@ -4,6 +4,8 @@ A terminal and web dashboard for Linux servers and workstations across a fleet. 
 
 The CPU view includes every Intel `coretemp` package and AMD `k10temp` device. It identifies the hottest measured package or die and displays AMD fan-control readings separately. [CPU temperature fields and alerts](docs/API.md#cpu-temperature-readings)
 
+On supported HP systems, the Cooling tab shows firmware fan speeds and temperature readings. The package activates the driver during installation, upgrade and boot. [Cooling diagnostics](docs/INSTALL.md#chassis-fans-and-ambient-temperature)
+
 ## Install on Ubuntu 26.04 LTS
 
 On amd64 or arm64, run the following command on the server. It installs the project’s scoped APT signing key and repository, then starts the package installer.

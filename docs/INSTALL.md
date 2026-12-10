@@ -15,11 +15,11 @@ To review it first, download the script with `curl -fsSLo install-monitor.sh htt
 For a standalone installation:
 
 ```sh
-release=https://github.com/penica/linux-system-monitor/releases/download/v3.0.1
-curl -fLO "$release/linux-system-monitor_3.0.1-1_all.deb"
+release=https://github.com/penica/linux-system-monitor/releases/download/v3.0.2
+curl -fLO "$release/linux-system-monitor_3.0.2-1_all.deb"
 curl -fLO "$release/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./linux-system-monitor_3.0.1-1_all.deb
+sudo apt install ./linux-system-monitor_3.0.2-1_all.deb
 ```
 
 The release contains the package and its SHA256SUMS. Installed systems on stable or v3 receive 3.0.1 and later with `sudo apt update` and `sudo apt upgrade`. [Verification and recovery](UPGRADE.md)
@@ -94,3 +94,9 @@ On a dedicated host-network Docker Caddy, existing PEMs outside the container mu
 ## CPU temperature setup
 
 The monitor discovers Linux `coretemp` (Intel) and `k10temp` (AMD) sensors automatically. Check the CPU view after installation. On an AMD host with only a Tctl reading, CPU temperature alerts are off by default. To enable them, open Settings and set **AMD Tctl alert on control-only hosts** above zero, in degrees on the fan-control scale. Set it back to zero to disable the alert. Both dashboards display the current alert state beside the reading. Virtual machines may expose no CPU sensor. [Sensor selection and API fields](API.md#cpu-temperature-readings)
+
+## Chassis fans and ambient temperature
+
+On HP machines that expose the firmware numeric sensor interface, installation and upgrade activate the running kernel's `hp_wmi_sensors` driver. At boot, udev uses the package's hardware-specific module alias. The package depends on `kmod` and recommends `lm-sensors` for the `sensors` diagnostic command. The collector reads sysfs directly and discovers channels that appear after startup.
+
+Check `sensors` for a chip named `hp_wmi_sensors` and compare the fan RPM and system ambient temperature with the Cooling tab. If the chip is missing on compatible hardware, run `modinfo hp_wmi_sensors` and check the module configuration for an administrator blacklist. Existing fan and ambient alert settings apply when the sensors become available. A kernel without the driver needs the matching module build for that kernel. To check for this module in an installed Ubuntu kernel package, use `dpkg-query -S '*/hp-wmi-sensors.ko*'`. The available channels depend on the machine firmware. [Linux HP WMI sensor driver](https://docs.kernel.org/hwmon/hp-wmi-sensors.html)
