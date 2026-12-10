@@ -12,7 +12,7 @@ On amd64 or arm64, run the following command on the server. It installs the proj
 curl -fsSL https://raw.githubusercontent.com/penica/linux-system-monitor/main/install.sh | sudo sh
 ```
 
-Updates within version 3 arrive through the normal APT commands:
+Installed 2.x and 3.x systems receive updates through APT. The first 2.x upgrade briefly stops collection while it copies the existing history and accounts.
 
 ```sh
 sudo apt update
@@ -28,7 +28,7 @@ For a one-time installation, download the versioned Debian package and SHA256SUM
 - **HTTPS dashboard:** choose **Yes** when the installer offers web access. It lists existing sites, detects Nginx or Caddy and offers to install or start your choice when needed. Enter a URL such as `https://workstation.example.org/monitor/` and the client networks that may access it.
 - **Certificates:** reuse a matching certificate, supply PEM files, request Let's Encrypt over HTTP-01, or use Cloudflare DNS-01 for a private or split-DNS host. DNS-01 checks public TXT visibility with independent external resolvers.
 - **First login:** open the HTTPS URL. Run `sudo linux-system-monitor-setup setup-code` on the server and enter the code to choose your own password. In **Settings → Manage sign-in, passkeys and API tokens**, register a platform passkey or hardware FIDO2 key. Sign in with a passkey once to enable passwordless-only access.
-- **Existing 2.x servers** use a separate signed APT suite. Follow the [3.x migration guide](docs/UPGRADE.md) to preserve history, logins, API tokens and alerts.
+- **Existing 2.x servers** keep their APT source and existing HTTPS URL. The [upgrade guide](docs/UPGRADE.md) covers verification, recovery and moving to another machine.
 
 Check deployment with `sudo linux-system-monitor-setup status`. Change HTTPS settings with `sudo dpkg-reconfigure linux-system-monitor`.
 

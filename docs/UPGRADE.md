@@ -1,6 +1,24 @@
-# Move a 2.x server to 3.x
+# Upgrade Linux System Monitor
 
-3.x uses new systemd units, service accounts and storage directories. Its signed APT suite is `v3`. Servers subscribed to `stable` stay on 2.x. Both suites use the existing scoped signing key. Within 3.x, ordinary APT upgrades preserve the installation. For a new machine with independent history and credentials, use the normal installer.
+## Upgrade this server through APT
+
+Starting with 3.0.1, a server on the project's signed `stable` or `v3` suite receives the current release through APT. Leave the existing source and signing key in place. Allow a brief monitoring interruption and enough free space for the retained snapshot plus the restored databases. Keep a recoverable system backup.
+
+```sh
+sudo apt update
+apt-cache policy linux-system-monitor
+sudo apt upgrade
+dpkg-query -W linux-system-monitor
+sudo linux-system-monitor-setup status
+```
+
+On an installed 2.x server, dpkg stops the monitor writers, checks SQLite snapshots, and restores them under the new service accounts. It preserves the password, passkeys, tokens, settings, webhook queue, thresholds, HTTPS origin and unit enablement. Sign in again at the existing URL. An installed compatibility package upgrades to 2.3.2-1 in the same transaction. The original databases and the root-only recovery snapshot under `/var/lib/linux-system-monitor-import.applied` remain available. On a managed server, verify existing sign-in, a historical sample, certificate renewal and your API token. The series-label gauge on `/metrics` changes to `linux_system_monitor`; the native `sysmon_*` names remain stable.
+
+The proxy continues to own the same route, certificate and external configuration identifiers. Existing Certbot lineages, executable DNS hooks and scoped credential paths remain in place. Check renewal with `sudo certbot renew --dry-run --cert-name LINEAGE` when using Certbot. For Caddy-managed certificates, preserve its persistent storage. The package migrates the origin and protection settings before the new web daemon starts.
+
+An independent 3.x installation, a pending manual import, or locally replaced units and per-unit drop-ins need operator review. The pre-install check identifies the conflict before replacing package files. Use the cold transfer below for these customized installations or to restore on a different machine. If configuration was interrupted after unpack, correct the reported error and run `sudo dpkg --configure -a`. Retain the recovery snapshot until verifying the new installation. Use a pre-upgrade system snapshot to roll back the package, proxy and data together.
+
+## Cold transfer to another installation
 
 ## Before the maintenance window
 

@@ -6,15 +6,15 @@ from pathlib import Path
 import re
 import shutil
 
-from monitor_access_common import active, atomic, command, digest, matches, require
+from monitor_access_common import PROXY_NAMESPACE, active, atomic, command, digest, matches, require
 
 CONF = Path("/etc/nginx")
-LOC = CONF / "linux-system-monitor-managed.locations"
-SITE = CONF / "linux-system-monitor-managed.site"
+LOC = CONF / f"{PROXY_NAMESPACE}-managed.locations"
+SITE = CONF / f"{PROXY_NAMESPACE}-managed.site"
 SITE_MARK = (
-    "\n    # linux-system-monitor managed site\n    include /etc/nginx/linux-system-monitor-managed.site;\n"
+    f"\n    # {PROXY_NAMESPACE} managed site\n    include /etc/nginx/{PROXY_NAMESPACE}-managed.site;\n"
 )
-MARK = "\n    # linux-system-monitor managed access\n    include /etc/nginx/linux-system-monitor-managed.locations;\n"
+MARK = f"\n    # {PROXY_NAMESPACE} managed access\n    include /etc/nginx/{PROXY_NAMESPACE}-managed.locations;\n"
 TOKEN = re.compile(
     r"""\s+|\#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};]|(?:\\.|\$\{[^}]*\}|[^\s{};\#"'])+"""
 )

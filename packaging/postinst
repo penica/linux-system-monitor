@@ -33,6 +33,12 @@ if not re.fullmatch(r'[A-Za-z0-9_-]{16,256}', key):
     raise SystemExit('Existing monitor write.secret has an unexpected format')
 store(folder/'write-header.conf', 'proxy_set_header X-Monitor-Write "' + key + '";\n')
 PY
+applied=/var/lib/linux-system-monitor-import.applied
+if [ -f "$applied/apt-upgrade.json" ] && [ ! -e "$applied/units-restored" ]; then
+    python3 -I /usr/lib/linux-system-monitor/cold-transfer.py finish-upgrade
+    echo "2.x data imported. Recovery snapshot: $applied"
+    exit 0
+fi
 for unit in linux-system-monitor-helper.service linux-system-monitor-alerts.service linux-system-monitor-web.service; do
     if deb-systemd-helper --quiet was-enabled "$unit"; then
         deb-systemd-helper enable "$unit" >/dev/null
@@ -51,7 +57,11 @@ if [ -d /run/systemd/system ]; then
     deb-systemd-invoke "$action" linux-system-monitor-helper.service linux-system-monitor-alerts.service linux-system-monitor-web.service
 fi
 
-/usr/lib/linux-system-monitor/web-configure
+if [ -z "${2:-}" ] || [ "${DEBCONF_RECONFIGURE:-}" = 1 ]; then
+    /usr/lib/linux-system-monitor/web-configure
+elif [ -e "$applied/manifest.json" ] && [ ! -e "$applied/apt-upgrade.json" ] && [ ! -e /var/lib/linux-system-monitor-access/desired.json ]; then
+    /usr/lib/linux-system-monitor/web-configure
+fi
 timer=linux-system-monitor-access.timer
 access=/var/lib/linux-system-monitor-access
 if [ -f "$access/desired.json" ]; then

@@ -2,7 +2,7 @@
 
 ## 3.0 fleet deployment
 
-Use neutral service identities on Debian-based hosts. Release gates cover package contents, a fresh systemd install and a cold transfer from the signed 2.x archive. Production cutovers require an operator to verify the existing TLS renewal and the same public sign-in origin. Hardware acceptance on additional physical hosts remains ongoing.
+Use neutral service identities on Debian-based hosts. Release gates cover package contents, a fresh systemd install and ordinary fleet upgrades from both signed suites. Production cutovers require an operator to verify the existing TLS renewal and the same public sign-in origin. Hardware acceptance on additional physical hosts remains ongoing.
 
 
 The public release series follows Semantic Versioning 2.0.0. The package version adds a Debian revision. Shipped changes belong in CHANGELOG.md.

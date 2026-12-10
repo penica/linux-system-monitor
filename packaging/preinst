@@ -1,9 +1,11 @@
 #!/bin/sh
 set -eu
-# dpkg also supplies the previously configured version on a reinstall after remove.
-# That case is handled by the documented cold transfer after removal.
-if [ "$1" = upgrade ] && dpkg --compare-versions "$2" lt 3.0.0; then
-    echo "This major release uses new service names and storage paths." >&2
-    echo "Keep 2.x running or follow the cold migration in docs/UPGRADE.md before installing 3.x." >&2
-    exit 1
+if [ "$1" = upgrade ]; then
+    case "$2" in
+        2.*)
+            python3 -I - prepare-upgrade <<'TRANSFER_PYTHON'
+# EMBED_TRANSFER_TOOL
+TRANSFER_PYTHON
+            ;;
+    esac
 fi

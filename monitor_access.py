@@ -236,7 +236,7 @@ def select_cert(plan):
         require(cert, "The selected TLS files no longer match or are invalid.")
         return cert
     if plan["tls"] == "cloudflare-dns":
-        lineage = "linux-system-monitor-" + plan["host"]
+        lineage = monitor_dns.PROXY_NAMESPACE + "-" + plan["host"]
         live = Path("/etc/letsencrypt/live") / lineage
         cert = certificate(live / "fullchain.pem", live / "privkey.pem", plan["host"])
         if not cert:
@@ -245,7 +245,7 @@ def select_cert(plan):
             if not shutil.which("certbot") or importlib.util.find_spec("dns") is None:
                 optional_packages(["certbot", "python3-dnspython"], plan)
             # Certbot retains renewal configuration across removal of the monitor.
-            hook = Path("/var/lib/linux-system-monitor-acme/dns-hook")
+            hook = Path(f"/var/lib/{monitor_dns.PROXY_NAMESPACE}-acme/dns-hook")
             hook.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             atomic(hook, Path(monitor_dns.__file__).read_text(), 0o700)
             hook = str(hook)

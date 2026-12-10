@@ -11,7 +11,19 @@ import sys
 import time
 from urllib.parse import urlencode
 
-CONFIG = Path("/etc/linux-system-monitor-acme")
+# Certbot can execute this file as a standalone hook after package removal.
+def proxy_namespace():
+    path = Path("/etc/linux-system-monitor-system/proxy-namespace")
+    if not path.exists():
+        return "linux-system-monitor"
+    name = path.read_text().strip()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]+", name):
+        raise ValueError(f"Invalid managed resource identifier in {path}")
+    return name
+
+
+PROXY_NAMESPACE = proxy_namespace()
+CONFIG = Path(f"/etc/{PROXY_NAMESPACE}-acme")
 
 
 def resolvers(value):

@@ -101,6 +101,13 @@ def build(root):
             "DEBIAN/" + script,
             0o644 if script in ("control", "templates") else 0o755,
         )
+    # dpkg invokes the new preinst before unpacking the package payload.
+    # Include the same transfer implementation used by offline restorations.
+    for name in ("preinst", "postrm"):
+        script = root / "DEBIAN" / name
+        script.write_text(script.read_text().replace(
+            "# EMBED_TRANSFER_TOOL", (SOURCE / "tools/cold-transfer.py").read_text().rstrip()
+        ))
     conf = sorted("/" + str(p.relative_to(root)) for p in (root / "etc").rglob("*") if p.is_file())
     (root / "DEBIAN/conffiles").write_text("\n".join(conf) + "\n")
     sums = []
