@@ -45,6 +45,7 @@ def build(root):
     install("LICENSE", "usr/share/doc/hp-z4-monitor/copyright")
     for script in (
         "monitor_auth.py",
+        "monitor_prometheus.py",
         "monitor_access.py",
         "monitor_access_common.py",
         "monitor_access_nginx.py",

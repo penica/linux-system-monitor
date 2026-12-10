@@ -1,0 +1,122 @@
+# HELP sysmon_build_info Linux System Monitor build information.
+# TYPE sysmon_build_info gauge
+sysmon_build_info{version="2.1.0"} 1
+# HELP sysmon_collector_up One if the collector reported no problem in the last host sample.
+# TYPE sysmon_collector_up gauge
+sysmon_collector_up{collector="addresses"} 1
+sysmon_collector_up{collector="alerts"} 1
+sysmon_collector_up{collector="filesystems"} 1
+sysmon_collector_up{collector="gpu_intel"} 1
+sysmon_collector_up{collector="gpu_nvidia"} 1
+sysmon_collector_up{collector="services"} 1
+sysmon_collector_up{collector="smart"} 1
+sysmon_collector_up{collector="top_cpu"} 1
+sysmon_collector_up{collector="top_memory"} 1
+# HELP sysmon_cpu_frequency_hertz Mean CPU frequency in hertz.
+# TYPE sysmon_cpu_frequency_hertz gauge
+sysmon_cpu_frequency_hertz 2500000000.0
+# HELP sysmon_cpu_logical_processors Number of logical processors.
+# TYPE sysmon_cpu_logical_processors gauge
+sysmon_cpu_logical_processors 4
+# HELP sysmon_cpu_package_temperature_celsius CPU package temperature in degrees Celsius.
+# TYPE sysmon_cpu_package_temperature_celsius gauge
+sysmon_cpu_package_temperature_celsius 48
+# HELP sysmon_cpu_usage_ratio Fraction of CPU time spent busy.
+# TYPE sysmon_cpu_usage_ratio gauge
+sysmon_cpu_usage_ratio 0.5
+# HELP sysmon_filesystem_free_bytes Filesystem bytes available to an unprivileged user.
+# TYPE sysmon_filesystem_free_bytes gauge
+sysmon_filesystem_free_bytes{mountpoint="/"} 400
+# HELP sysmon_filesystem_size_bytes Filesystem capacity in bytes.
+# TYPE sysmon_filesystem_size_bytes gauge
+sysmon_filesystem_size_bytes{mountpoint="/"} 1000
+# HELP sysmon_filesystem_used_bytes Used filesystem bytes.
+# TYPE sysmon_filesystem_used_bytes gauge
+sysmon_filesystem_used_bytes{mountpoint="/"} 550
+# HELP sysmon_gpu_engine_utilization_ratio Observed Intel process engine utilization as a fraction.
+# TYPE sysmon_gpu_engine_utilization_ratio gauge
+sysmon_gpu_engine_utilization_ratio{engine="ccs",gpu="0000:03:00.0",vendor="intel"} 0.75
+# HELP sysmon_gpu_fan_rotations_per_second GPU fan speed in rotations per second.
+# TYPE sysmon_gpu_fan_rotations_per_second gauge
+sysmon_gpu_fan_rotations_per_second{gpu="0000:03:00.0",vendor="intel"} 20.0
+# HELP sysmon_gpu_fan_speed_ratio GPU fan speed as a fraction of maximum speed.
+# TYPE sysmon_gpu_fan_speed_ratio gauge
+sysmon_gpu_fan_speed_ratio{gpu="GPU-123",vendor="nvidia"} 0.3
+sysmon_gpu_fan_speed_ratio{gpu="GPU-456",vendor="nvidia"} 0.3
+# HELP sysmon_gpu_info GPU identity as reported by the driver.
+# TYPE sysmon_gpu_info gauge
+sysmon_gpu_info{gpu="0000:03:00.0",name="Xe \"A\"\\\nGPU",pci="0000:03:00.0",vendor="intel"} 1
+sysmon_gpu_info{gpu="GPU-123",name="GPU",pci="00000000:04:00.0",vendor="nvidia"} 1
+sysmon_gpu_info{gpu="GPU-456",name="GPU",pci="00000000:05:00.0",vendor="nvidia"} 1
+# HELP sysmon_gpu_memory_temperature_celsius GPU memory temperature in degrees Celsius.
+# TYPE sysmon_gpu_memory_temperature_celsius gauge
+sysmon_gpu_memory_temperature_celsius{gpu="0000:03:00.0",vendor="intel"} 60
+# HELP sysmon_gpu_memory_total_bytes Device-wide GPU memory capacity in bytes.
+# TYPE sysmon_gpu_memory_total_bytes gauge
+sysmon_gpu_memory_total_bytes{gpu="0000:03:00.0",vendor="intel"} 8589934592
+sysmon_gpu_memory_total_bytes{gpu="GPU-123",vendor="nvidia"} 8589934592
+sysmon_gpu_memory_total_bytes{gpu="GPU-456",vendor="nvidia"} 8589934592
+# HELP sysmon_gpu_memory_used_bytes Device-wide used GPU memory in bytes.
+# TYPE sysmon_gpu_memory_used_bytes gauge
+sysmon_gpu_memory_used_bytes{gpu="0000:03:00.0",vendor="intel"} 134217728
+sysmon_gpu_memory_used_bytes{gpu="GPU-123",vendor="nvidia"} 67108864
+sysmon_gpu_memory_used_bytes{gpu="GPU-456",vendor="nvidia"} 67108864
+# HELP sysmon_gpu_power_watts GPU power draw in watts.
+# TYPE sysmon_gpu_power_watts gauge
+sysmon_gpu_power_watts{gpu="0000:03:00.0",vendor="intel"} 20
+sysmon_gpu_power_watts{gpu="GPU-123",vendor="nvidia"} 25
+sysmon_gpu_power_watts{gpu="GPU-456",vendor="nvidia"} 25
+# HELP sysmon_gpu_process_memory_bytes GPU memory attributed to observed processes in bytes.
+# TYPE sysmon_gpu_process_memory_bytes gauge
+sysmon_gpu_process_memory_bytes{gpu="0000:03:00.0",vendor="intel"} 12345
+# HELP sysmon_gpu_temperature_celsius GPU temperature in degrees Celsius.
+# TYPE sysmon_gpu_temperature_celsius gauge
+sysmon_gpu_temperature_celsius{gpu="0000:03:00.0",vendor="intel"} 55
+# HELP sysmon_gpu_utilization_ratio Fraction of time the GPU is busy.
+# TYPE sysmon_gpu_utilization_ratio gauge
+sysmon_gpu_utilization_ratio{gpu="0000:03:00.0",vendor="intel"} 0.25
+sysmon_gpu_utilization_ratio{gpu="GPU-123",vendor="nvidia"} 0.0
+sysmon_gpu_utilization_ratio{gpu="GPU-456",vendor="nvidia"} 0.0
+# HELP sysmon_load1 System load average over 1 minutes.
+# TYPE sysmon_load1 gauge
+sysmon_load1 0.1
+# HELP sysmon_load15 System load average over 15 minutes.
+# TYPE sysmon_load15 gauge
+sysmon_load15 0.3
+# HELP sysmon_load5 System load average over 5 minutes.
+# TYPE sysmon_load5 gauge
+sysmon_load5 0.2
+# HELP sysmon_memory_available_bytes Available physical memory in bytes.
+# TYPE sysmon_memory_available_bytes gauge
+sysmon_memory_available_bytes 1024
+# HELP sysmon_memory_ecc_errors_total ECC errors reported by EDAC since boot.
+# TYPE sysmon_memory_ecc_errors_total counter
+sysmon_memory_ecc_errors_total{type="correctable"} 2
+sysmon_memory_ecc_errors_total{type="uncorrectable"} 0
+# HELP sysmon_memory_total_bytes Total physical memory in bytes.
+# TYPE sysmon_memory_total_bytes gauge
+sysmon_memory_total_bytes 4096
+# HELP sysmon_network_receive_bytes_total Bytes received by the interface.
+# TYPE sysmon_network_receive_bytes_total counter
+sysmon_network_receive_bytes_total{device="eth0"} 123
+# HELP sysmon_network_transmit_bytes_total Bytes transmitted by the interface.
+# TYPE sysmon_network_transmit_bytes_total counter
+sysmon_network_transmit_bytes_total{device="eth0"} 456
+# HELP sysmon_pressure_ratio Fraction of time stalled over the last ten seconds.
+# TYPE sysmon_pressure_ratio gauge
+sysmon_pressure_ratio{kind="some",resource="io"} 0.02
+# HELP sysmon_sample_interval_seconds Target host sampling interval in seconds.
+# TYPE sysmon_sample_interval_seconds gauge
+sysmon_sample_interval_seconds 2
+# HELP sysmon_sample_timestamp_seconds Unix time of the last completed host sample.
+# TYPE sysmon_sample_timestamp_seconds gauge
+sysmon_sample_timestamp_seconds 1000
+# HELP sysmon_swap_total_bytes Total swap capacity in bytes.
+# TYPE sysmon_swap_total_bytes gauge
+sysmon_swap_total_bytes 0
+# HELP sysmon_swap_used_bytes Used swap in bytes.
+# TYPE sysmon_swap_used_bytes gauge
+sysmon_swap_used_bytes 0
+# HELP sysmon_uptime_seconds Host uptime in seconds.
+# TYPE sysmon_uptime_seconds gauge
+sysmon_uptime_seconds 450

@@ -15,11 +15,11 @@ To review it first, download the script with `curl -fsSLo install-monitor.sh htt
 For a standalone installation:
 
 ```sh
-release=https://github.com/penica/linux-system-monitor/releases/download/v2.0.1
-curl -fLO "$release/linux-system-monitor_2.0.1-1_all.deb"
+release=https://github.com/penica/linux-system-monitor/releases/download/v2.1.0
+curl -fLO "$release/linux-system-monitor_2.1.0-1_all.deb"
 curl -fLO "$release/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./linux-system-monitor_2.0.1-1_all.deb
+sudo apt install ./linux-system-monitor_2.1.0-1_all.deb
 ```
 
 The checksum list covers both the primary package and the legacy transition package. For an offline upgrade from 1.1, download the matching hp-z4-monitor transition .deb as well, verify both files and pass both paths to apt install. Enroll the signed repository for ongoing updates, then use `sudo apt update && sudo apt upgrade`. Normal system update scheduling controls when an upgrade is installed. No separate updater daemon is required.

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Linux System Monitor",
-    "version": "2.0.1",
+    "version": "2.1.0",
     "license": {
       "name": "Apache-2.0",
       "identifier": "Apache-2.0"
@@ -2155,6 +2155,65 @@
             }
           }
         }
+      }
+    },
+    "/metrics/prometheus": {
+      "get": {
+        "summary": "Native Prometheus metric families",
+        "security": [
+          {
+            "readToken": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in or supply a valid read token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Waiting for the first complete host sample",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retrying"
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read-only scrape of the last complete host sample. After 30 seconds only build, freshness and collector-state metrics are exposed."
       }
     }
   },

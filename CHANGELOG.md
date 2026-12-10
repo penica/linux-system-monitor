@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
+## 2.1.0
+
+- Added `metrics/prometheus` for fleet scrapers. It reports freshness, collector status, CPU, memory, pressure, ECC, Intel and NVIDIA GPUs, filesystem space and network byte counters.
+- Added a token-authenticated scrape example, alert rules and a stable 2.x metric contract. Existing `metrics` scrapes keep their names and labels.
+
 ## 2.0.1
 
 - Normalize the Debian package build umask and compatibility package root mode. Builds from different shell umasks now produce identical release assets.

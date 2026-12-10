@@ -36,6 +36,7 @@ Check deployment with `sudo linux-system-monitor-setup status`. Change HTTPS set
 | --- | --- |
 | [Installation and operations](docs/INSTALL.md) | Requirements, files, proxy and ACME setup, credential recovery, backups, upgrades and removal |
 | [API reference](docs/API.md) · [OpenAPI 3.1](web/openapi.json) | Endpoints, authentication, examples, units and errors |
+| [Prometheus integration](docs/PROMETHEUS.md) | Fleet scrape setup, metric names, units, labels and alert rules |
 | [Code overview](docs/ARCHITECTURE.md) | Services, privilege boundaries and data flow |
 | [Contributing](CONTRIBUTING.md) | Development, testing and release process |
 | [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) | Released changes and planned validation |
