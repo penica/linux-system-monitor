@@ -13,7 +13,7 @@ Use the coder pane for integration and releases, the designer pane for assigned 
 
 For expansion requests, consult the planning-only pane, record the agreed scope and acceptance criteria, then implement and verify the feature in the same assignment.
 
-Use linux-system-monitor for installed files, users, services and documentation. Use linux_system_monitor for the series-label metric and preserve the sysmon_* families. Keep the signed v3 suite independent of the 2.x stable index. Reject direct cross-major upgrades, verify cold transfer and preserve root ownership of webhook configuration. Check the scrape fixtures with promtool.
+Use linux-system-monitor for installed files, users, services and documentation. Use linux_system_monitor for the series-label metric and preserve the sysmon_* families. Publish compatible releases to signed stable and v3 indexes. Existing fleet installations must upgrade through ordinary APT, including those with the older exact-version transition package. Verify data, login, proxy and TLS continuity and retain root ownership of webhook configuration. Check the scrape fixtures with promtool.
 
 Webhook producers and email are independent. Keep destination credentials with the dedicated sender. Preserve event IDs across retries, confirmation and resolution semantics, and the public payload and redacted status contracts. Exercise deliveries only against local receivers during automated tests.
 

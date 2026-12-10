@@ -2,7 +2,9 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
-## Unreleased
+## 3.0.1
+
+- Existing stable installations upgrade from 2.x with ordinary APT and retain history, account credentials, proxy ownership and TLS renewal paths. The final 2.3.2 compatibility package lifts the old exact-version dependency. The v3 suite continues to receive releases.
 
 - Fixed the online installer leaving APT suspended during a piped installation under sudo when APT flushed input or restored the terminal. The fix also covers installation of the GnuPG prerequisite.
 

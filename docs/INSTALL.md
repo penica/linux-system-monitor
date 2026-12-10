@@ -10,19 +10,19 @@ The one-line installer enrolls the signed v3 repository and installs the package
 curl -fsSL https://raw.githubusercontent.com/penica/linux-system-monitor/main/install.sh | sudo sh
 ```
 
-To review it first, download the script with `curl -fsSLo install-monitor.sh https://raw.githubusercontent.com/penica/linux-system-monitor/main/install.sh`, inspect it, and run `sudo sh install-monitor.sh`. The archive primary key fingerprint is **8AD1 D5E7 A650 B6AB 1BF4 AD2C 9BA2 D525 1C1F A41D**. The installer verifies that fingerprint, places the key at `/etc/apt/keyrings/linux-system-monitor.asc`, and writes `/etc/apt/sources.list.d/linux-system-monitor.sources` with a repository-specific Signed-By field. The signed v3 archive is published on the project's apt branch. Check `apt-cache policy linux-system-monitor` for the installed and candidate versions.
+To review it first, download the script with `curl -fsSLo install-monitor.sh https://raw.githubusercontent.com/penica/linux-system-monitor/main/install.sh`, inspect it, and run `sudo sh install-monitor.sh`. The archive primary key fingerprint is **8AD1 D5E7 A650 B6AB 1BF4 AD2C 9BA2 D525 1C1F A41D**. The installer verifies that fingerprint, places the key at `/etc/apt/keyrings/linux-system-monitor.asc`, and writes `/etc/apt/sources.list.d/linux-system-monitor.sources` with a repository-specific Signed-By field. The signed stable archive is published on the project's apt branch. Check `apt-cache policy linux-system-monitor` for the installed and candidate versions.
 
 For a standalone installation:
 
 ```sh
-release=https://github.com/penica/linux-system-monitor/releases/download/v3.0.0
-curl -fLO "$release/linux-system-monitor_3.0.0-1_all.deb"
+release=https://github.com/penica/linux-system-monitor/releases/download/v3.0.1
+curl -fLO "$release/linux-system-monitor_3.0.1-1_all.deb"
 curl -fLO "$release/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./linux-system-monitor_3.0.0-1_all.deb
+sudo apt install ./linux-system-monitor_3.0.1-1_all.deb
 ```
 
-The release contains the package and its SHA256SUMS. Existing 2.x servers use the [major-version migration](UPGRADE.md).
+The release contains the package and its SHA256SUMS. Installed systems on stable or v3 receive 3.0.1 and later with `sudo apt update` and `sudo apt upgrade`. [Verification and recovery](UPGRADE.md)
 
 ## HTTPS wizard
 
@@ -87,7 +87,7 @@ To remove only the HTTPS route select **No** in `sudo dpkg-reconfigure linux-sys
 
 ## Major upgrades and certificate storage
 
-Use the [2.x to 3.x migration guide](UPGRADE.md) to move an existing installation.
+Use the [upgrade guide](UPGRADE.md) for in-place APT upgrades and cold transfers to a replacement host.
 
 On a dedicated host-network Docker Caddy, existing PEMs outside the container must be supplied through an appropriate read-only mount for **files** mode. For **cloudflare-dns**, the provisioner can stream the validated pair into a private, package-owned directory in the container’s /data volume. Cloudflare credentials stay on the host. Certbot DNS renewal keeps an independent executable hook at /var/lib/linux-system-monitor-acme/dns-hook. To retire that certificate, review the lineage with `sudo certbot certificates`; remove the corresponding renewal and credentials only after confirming all consumers have moved.
 

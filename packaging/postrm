@@ -1,5 +1,13 @@
 #!/bin/sh
 set -eu
+if [ "$1" = abort-upgrade ] && [ -f /var/lib/linux-system-monitor-upgrade.json ]; then
+    python3 -I - abort-upgrade <<'TRANSFER_PYTHON'
+# EMBED_TRANSFER_TOOL
+TRANSFER_PYTHON
+fi
+if [ "$1" = abort-upgrade ] || [ "$1" = purge ] || [ "$1" = remove ]; then
+    if [ -f /var/lib/linux-system-monitor-upgrading-v3 ]; then unlink /var/lib/linux-system-monitor-upgrading-v3; fi
+fi
 if [ "$1" = purge ]; then
     for unit in linux-system-monitor-webhook.service linux-system-monitor-access.timer linux-system-monitor-helper.service linux-system-monitor-alerts.service linux-system-monitor-web.service linux-system-monitor-backup.timer; do
         deb-systemd-helper purge "$unit" >/dev/null

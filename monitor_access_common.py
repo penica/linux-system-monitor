@@ -16,6 +16,8 @@ import tempfile
 import time
 from urllib.parse import urlsplit
 
+from monitor_dns import PROXY_NAMESPACE
+
 STATE = Path("/var/lib/linux-system-monitor-access")
 DESIRED = STATE / "desired.json"
 APPLIED = STATE / "applied.json"
@@ -24,7 +26,7 @@ ENDPOINT = Path("/etc/linux-system-monitor-system/web-endpoint.json")
 SECRET = Path("/etc/linux-system-monitor-web/write.secret")
 LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 HOST = re.compile(rf"(?:{LABEL}\.)+{LABEL}\Z")
-ROUTE_ID = "linux_system_monitor_access"
+ROUTE_ID = PROXY_NAMESPACE.replace("-", "_") + "_access"
 DEFAULT_NETS = "127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7"
 
 

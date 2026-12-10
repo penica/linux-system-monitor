@@ -4,8 +4,8 @@ set -euo pipefail
 
 leg=${1:?expected fresh or upgrade}
 case "$leg" in
-    fresh) ;;
-    upgrade-nginx|upgrade-caddy) proxy=${leg#upgrade-}; leg=upgrade ;;
+    fresh|upgrade-v3|upgrade-local) ;;
+    upgrade-nginx|upgrade-caddy|upgrade-early) proxy=${leg#upgrade-}; leg=upgrade ;;
     *) exit 2 ;;
 esac
 source "$(dirname "$0")/lifecycle-https.sh"
@@ -42,7 +42,10 @@ verify_running() {
         sleep 1
     done
     curl -fsS "$base/api/version" | jq -e --arg v "$expected" '.version == $v'
-    for unit in helper alerts web; do systemctl is-active "$prefix-$unit"; done
+    for unit in helper alerts web; do
+        if [[ $leg == upgrade-local && $expected == "$version" && $unit == alerts ]]; then continue; fi
+        systemctl is-active "$prefix-$unit"
+    done
 }
 
 verify_removal() {
@@ -69,19 +72,28 @@ sudo install -d -m 755 "$key_dir"
 apt_get update -o APT::Update::Error-Mode=any
 apt_get install -y --no-install-recommends dpkg-dev promtool jq
 
-if [[ $leg == upgrade ]]; then
+if [[ $leg != fresh ]]; then
     sudo install -m 644 packaging/apt/archive-key.asc "$key_dir/lsm-ci-public.asc"
-    echo "deb [signed-by=$key_dir/lsm-ci-public.asc] https://raw.githubusercontent.com/penica/linux-system-monitor/apt stable main" | sudo tee "$public_source" >/dev/null
-    apt_get update -o APT::Update::Error-Mode=any
+    suite=stable
     baseline=2.3.1-1
+    if [[ $leg == upgrade-v3 ]]; then suite=v3; baseline=3.0.0-1; fi
+    if [[ ${proxy:-} == early ]]; then baseline=2.0.0-1; proxy=nginx; fi
+    echo "deb [signed-by=$key_dir/lsm-ci-public.asc] https://raw.githubusercontent.com/penica/linux-system-monitor/apt $suite main" | sudo tee "$public_source" >/dev/null
+    apt_get update -o APT::Update::Error-Mode=any
     apt_get install -y "linux-system-monitor=$baseline"
     prefix=$(basename "$(dirname "$(readlink -f /usr/bin/linux-system-monitor)")")
-    # The 2.x transition package has the name of the previous runtime directory.
-    apt_get install -y "$prefix=$baseline"
+    if [[ $leg == upgrade && ${proxy:-} == nginx ]]; then
+        apt_get install -y "$prefix=$baseline"
+    fi
     verify_running "${baseline%-*}" "$prefix"
-    # Direct dpkg upgrades must leave the baseline installed and operational.
-    if sudo dpkg --unpack "dist/linux-system-monitor_${package}_all.deb"; then exit 1; fi
-    verify_running "${baseline%-*}" "$prefix"
+    if [[ $leg == upgrade-local ]]; then
+        sudo install -d -m 0755 "/etc/systemd/system/$prefix-web.service.d"
+        printf '[Service]\nCPUWeight=73\n' | sudo tee "/etc/systemd/system/$prefix-web.service.d/local.conf" >/dev/null
+        sudo systemctl daemon-reload
+        sudo systemctl disable --now "$prefix-alerts.service"
+    fi
+fi
+if [[ $leg == upgrade ]]; then
     history_url="$base/api/history?series=cpu.total&range=600"
     history_ts=""
     for _ in {1..45}; do
@@ -91,14 +103,29 @@ if [[ $leg == upgrade ]]; then
     done
     [[ -n $history_ts ]]
     prepare_https
-    activate_https
+    if [[ $proxy == caddy ]]; then
+        lineage="/etc/letsencrypt/live/$prefix-monitor.example.test"
+        sudo install -d -m 0755 "$lineage"
+        sudo cp -p /etc/ssl/monitor-ci/{server.crt,server.key} "$lineage/"
+        sudo mv "$lineage/server.crt" "$lineage/fullchain.pem"
+        sudo mv "$lineage/server.key" "$lineage/privkey.pem"
+        hook="/var/lib/$prefix-acme/dns-hook"
+        sudo install -D -m 0700 "/usr/lib/$prefix/monitor_dns.py" "$hook"
+        printf '%s\n' disposable-dns-test-token | sudo linux-system-monitor-setup cloudflare-credential --url https://monitor.example.test/monitor/ --zone example.test
+        sudo linux-system-monitor-setup request --proxy caddy --tls cloudflare-dns --agree-tos --email operator@example.test --url https://monitor.example.test/monitor/ --networks 127.0.0.1/32
+        sudo linux-system-monitor-setup apply
+        sudo sha256sum "$hook" "/etc/$prefix-acme/monitor.example.test.json" > "$tmp/renewal.sha256"
+    else
+        activate_https
+    fi
     account_check seed
-    sudo systemctl stop "$prefix-access.timer" "$prefix-backup.timer"
-    sudo systemctl stop "$prefix-*.service"
+    original_cert=$(openssl s_client -connect monitor.example.test:443 -servername monitor.example.test </dev/null 2>/dev/null | openssl x509 -fingerprint -sha256 -noout)
+    sudo systemctl enable --now "$prefix-access.timer"
+    sudo systemctl mask "$prefix-backup.timer"
     sudo install -m 0644 /dev/null "/etc/$prefix/thresholds.json"
     echo '{"fs_warn_percent":79}' | sudo tee "/etc/$prefix/thresholds.json" >/dev/null
-    sudo python3 -I tools/cold-transfer.py export /var/lib/linux-system-monitor-import
-    apt_get remove -y linux-system-monitor
+fi
+if [[ $leg != fresh ]]; then
     sudo rm -- "$public_source"
 fi
 
@@ -106,43 +133,70 @@ fi
 gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'Monitor lifecycle test' ed25519 sign 1d
 fingerprint=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr"{print $10; exit}')
 mkdir "$tmp/apt" "$tmp/publisher"
+git fetch --depth=1 origin apt
+git archive FETCH_HEAD pool/main | tar -x -C "$tmp/apt"
 cp packaging/apt/publish.py "$tmp/publisher/"
 echo "$fingerprint" > "$tmp/publisher/fingerprint"
 python3 "$tmp/publisher/publish.py" "$tmp/apt" dist/*.deb
 gpg --armor --export "$fingerprint" | sudo tee "$key_dir/lsm-ci-candidate.asc" >/dev/null
-echo "deb [signed-by=$key_dir/lsm-ci-candidate.asc] file:$tmp/apt v3 main" | sudo tee "$source_dir/lsm-ci-candidate.list" >/dev/null
+suite=${suite:-stable}
+echo "deb [signed-by=$key_dir/lsm-ci-candidate.asc] file:$tmp/apt $suite main" | sudo tee "$source_dir/lsm-ci-candidate.list" >/dev/null
 apt_get update -o APT::Update::Error-Mode=any
 apt-cache policy linux-system-monitor
 # Fetch from the candidate-only monitor source. This also covers same-version
 # PR builds whose payload differs from the currently published release.
 mkdir "$tmp/download"
 (cd "$tmp/download" && apt-get download "linux-system-monitor=$package" && sha256sum -c "$root/dist/SHA256SUMS")
-apt_get install -y linux-system-monitor
+if [[ $leg == fresh ]]; then
+    apt_get install -y linux-system-monitor
+else
+    sudo --preserve-env=DEBIAN_FRONTEND apt -y -o "Dir::Etc::sourcelist=$source_dir/lsm-ci-candidate.list" -o Dir::Etc::sourceparts=- upgrade
+    if [[ $leg == upgrade && ${proxy:-} == nginx ]]; then
+        [[ $(dpkg-query -W -f='${Version}' "$prefix") == 2.3.2-1 ]]
+    fi
+fi
 [[ $(dpkg-query -W -f='${Version}' linux-system-monitor) == "$package" ]]
 unpacked="$tmp/unpacked"
 dpkg-deb -x "dist/linux-system-monitor_${package}_all.deb" "$unpacked"
 diff -qr --exclude=__pycache__ "$unpacked/usr/lib/linux-system-monitor" /usr/lib/linux-system-monitor
 verify_running "$version"
-curl -fsS --retry 8 --retry-all-errors --retry-delay 1 "$base/metrics/prometheus" > "$tmp/native.prom"
+read_api() {
+    local opts=()
+    if [[ $leg == upgrade ]]; then opts=(-H "Authorization: Bearer $(cat "$tmp/reader-token")"); fi
+    curl -fsS "${opts[@]}" "$@"
+}
+if [[ $leg == upgrade-local ]]; then
+    [[ $(systemctl is-enabled linux-system-monitor-alerts.service) == disabled ]]
+    if systemctl is-active --quiet linux-system-monitor-alerts.service; then exit 1; fi
+    sudo test ! -e /etc/linux-system-monitor-system/web-endpoint.json
+    [[ $(systemctl show linux-system-monitor-web.service -p CPUWeight --value) == 73 ]]
+fi
+read_api --retry 8 --retry-all-errors --retry-delay 1 "$base/metrics/prometheus" > "$tmp/native.prom"
 promtool check metrics < "$tmp/native.prom"
 grep -Fqx "sysmon_build_info{version=\"$version\"} 1" "$tmp/native.prom"
-curl -fsS "$base/metrics" | grep '^# TYPE linux_system_monitor gauge$'
+read_api "$base/metrics" | grep '^# TYPE linux_system_monitor gauge$'
 if systemctl is-active --quiet linux-system-monitor-webhook || systemctl is-enabled --quiet linux-system-monitor-webhook; then
     echo "Webhook unexpectedly active or enabled on an unconfigured installation."
     exit 1
 fi
-curl -fsS "$base/api/status" | jq -e '
+read_api "$base/api/status" | jq -e '
     .alerts.webhook.enabled == false and
     (.cpu | has("control_temp") and (.packages | type == "array") and
         (.pkg_temp == ([.packages[].temp | numbers] | max)) and
         (.control_temp == ([.packages[].control_temp | numbers] | max)))'
 if [[ $leg == fresh ]]; then python3 tests/webhook-lifecycle.py; fi
 if [[ $leg == upgrade ]]; then
-    curl -fsS "$history_url" | jq -e --argjson ts "$history_ts" '.series["cpu.total"] | any(.[][0]; . == $ts)'
+    read_api "$history_url" | jq -e --argjson ts "$history_ts" '.series["cpu.total"] | any(.[][0]; . == $ts)'
     sudo test -f /var/lib/linux-system-monitor-import.applied/manifest.json
-    curl -fsS "$base/api/config" | jq -e '.values.fs_warn_percent == 79'
-    activate_https
+    read_api "$base/api/config" | jq -e '.values.fs_warn_percent == 79'
     account_check migrated
+    if [[ $proxy == caddy ]]; then sudo sha256sum -c "$tmp/renewal.sha256"; fi
+    sudo linux-system-monitor-setup apply
+    account_check migrated
+    sudo linux-system-monitor-setup status | jq -e '.status == "ready"'
+    [[ $(systemctl is-enabled linux-system-monitor-backup.timer) == masked ]]
+    systemctl is-active linux-system-monitor-access.timer
+    [[ $(openssl s_client -connect monitor.example.test:443 -servername monitor.example.test </dev/null 2>/dev/null | openssl x509 -fingerprint -sha256 -noout) == "$original_cert" ]]
     verify_removal linux-system-monitor
 else
     verify_removal linux-system-monitor

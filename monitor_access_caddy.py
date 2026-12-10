@@ -11,10 +11,10 @@ from pathlib import Path
 import re
 import shutil
 
-from monitor_access_common import ROUTE_ID, SetupError, atomic, command, listeners, matches, require
+from monitor_access_common import PROXY_NAMESPACE, ROUTE_ID, SetupError, atomic, command, listeners, matches, require
 
 CERT_ID = ROUTE_ID + "_certificate"
-STAGED_TLS = Path("/etc/caddy/linux-system-monitor-managed-tls")
+STAGED_TLS = Path(f"/etc/caddy/{PROXY_NAMESPACE}-managed-tls")
 
 
 def container_id(pid):
@@ -180,7 +180,7 @@ def server_for(config, host):
     matching = [v for v in options if any(matches(h, host) for h in hosts(v[1].get("routes", [])))]
     choices = matching or options
     if not choices:  # distribution default is an HTTP-only server
-        return "linux_system_monitor_https"
+        return PROXY_NAMESPACE.replace("-", "_") + "_https"
     require(
         len(choices) == 1,
         "Multiple Caddy HTTPS listeners match. Choose a hostname on one unambiguous listener.",
@@ -294,7 +294,7 @@ def container_lineage(cert, previous, state, record):
     require(ident, "Expected a verified host-network Caddy container.")
     owner = previous.get("container_tls") or secrets.token_hex(16)
     require(re.fullmatch(r"[a-f0-9]{32}", owner), "Invalid managed TLS directory.")
-    directory = "/data/linux-system-monitor-" + owner
+    directory = f"/data/{PROXY_NAMESPACE}-{owner}"
     state["container_tls"] = owner
     record(state)
     for field, name in (("cert", "fullchain.pem"), ("key", "privkey.pem")):
@@ -338,7 +338,9 @@ def install(plan, cert, record, previous):
         )
         routes = server.setdefault("routes", [])
         ours = [r for r in routes if r.get("@id") == ROUTE_ID]
-        require(not ours or ours == [expected], "A different managed Caddy route already exists.")
+        if ours and ours != [expected]:
+            require(ours == [previous.get("route")], "A different managed Caddy route already exists.")
+            routes[routes.index(ours[0])] = expected
         other = [r for r in routes if r.get("@id") != ROUTE_ID]
         require(not claims(other, host, path), "An existing Caddy route already uses this path.")
         require(
@@ -468,5 +470,5 @@ def remove(state):
             "-ec",
             'test ! -L "$1"; if test -d "$1"; then rm -f "$1/fullchain.pem" "$1/privkey.pem"; rmdir "$1"; fi',
             "linux-system-monitor",
-            "/data/linux-system-monitor-" + owner,
+            f"/data/{PROXY_NAMESPACE}-{owner}",
         )
