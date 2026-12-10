@@ -1,0 +1,216 @@
+Package: hp-z4-monitor
+Version: 2.0.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.0.0-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.0.0-1_all.deb
+Size: 742
+MD5sum: 091de07aaae83144ca610606cfacc52b
+SHA1: 698123ae4280ce6215735893af4049662466329f
+SHA256: 0a549b89249f65edd03d97736e27452bda3e7c9ed740a5cb1023b1d070461c6f
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
+Package: hp-z4-monitor
+Version: 2.0.1-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.0.1-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.0.1-1_all.deb
+Size: 742
+MD5sum: e666bcc0bc74e4126c21345a71284695
+SHA1: cc9a10e2f13217002e2abadc600c44fb3758e5b7
+SHA256: 52bc28d520f4bfb1de0be0e7e414257237b4281dfcee93ab05304daaffaf5beb
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
+Package: hp-z4-monitor
+Version: 2.1.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.1.0-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.1.0-1_all.deb
+Size: 742
+MD5sum: 37d8742a36aa6f4638647078f00fd180
+SHA1: da42204a4093a63e812565debce834c3bce78e55
+SHA256: 11f4b52ca9f00e712ee9d2b5fa624b02c30e31be03d68190c7850c015cde34ab
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
+Package: hp-z4-monitor
+Version: 2.2.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.2.0-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.2.0-1_all.deb
+Size: 742
+MD5sum: 57a434269776466fc143d052cd60c7f5
+SHA1: cf18dc26f0457f675f8a73b386e1338f4ffad654
+SHA256: 1674cc4bb1f91248f79d28d16cd98cbb6014df7a1723fdaf0d9791c36b560ba0
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
+Package: hp-z4-monitor
+Version: 2.3.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.3.0-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.3.0-1_all.deb
+Size: 742
+MD5sum: e2471048aca73d80d0310c6a8a1aa969
+SHA1: 0c5561ed6c2ad3e79f7205acc803ff51dbf9ec8e
+SHA256: 5c2fdc12c510b69a9db2791c52f22522c38da261c3900bf88c54056998367c9b
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
+Package: hp-z4-monitor
+Version: 2.3.1-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: linux-system-monitor (= 2.3.1-1)
+Filename: pool/main/h/hp-z4-monitor/hp-z4-monitor_2.3.1-1_all.deb
+Size: 742
+MD5sum: b0fb9b39648bb5d7c505ab8e888ff7d3
+SHA1: 16bce39c47e02f95cd00c2d295d285fa03a93733
+SHA256: 8ccbed0402dac2634cd5077182424ca785b8900dbea1b105d719473579d3e727
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Linux System Monitor
+ Upgrades existing hp-z4-monitor installations to the fleet-wide package.
+
+Package: linux-system-monitor
+Version: 2.0.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.0.0-1_all.deb
+Size: 95230
+MD5sum: ea65623f613f1b5a4c58225ef2ca9c69
+SHA1: 8c6821afa5e28b16a338703f10d308d98a16bbfc
+SHA256: dc67584c53ddb0c77bfa072acfe630dd6d1c8d013ae3093bc8b85524258103df
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
+Package: linux-system-monitor
+Version: 2.0.1-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.0.1-1_all.deb
+Size: 95288
+MD5sum: fa35a55f3cc438547ba91ea722152fd4
+SHA1: d75149357bd9ae125b7612c3e7e734580bd347aa
+SHA256: a5a1adf7d6252fd1c6322c841b6dbd87f005fe9e028f8ba0608f8a0415f33ec0
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
+Package: linux-system-monitor
+Version: 2.1.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.1.0-1_all.deb
+Size: 97734
+MD5sum: 8792eac9064c3914b409c136fa949894
+SHA1: cbfec7f110959723e604ea0d806fe346173cf8f3
+SHA256: 877982de066debea97ddef9c0e0f8149aeea4eaa98fd5dd17158da5f3d1bc409
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
+Package: linux-system-monitor
+Version: 2.2.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.2.0-1_all.deb
+Size: 107344
+MD5sum: 432237941d3547dcfc9d55d3b967dc58
+SHA1: 58c2ce1bf32926f3d9535403a663a4da36569c4a
+SHA256: 505c5e860c46d2b899d1cd5e72943e555583c87b6221101a309990c34546556a
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
+Package: linux-system-monitor
+Version: 2.3.0-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.3.0-1_all.deb
+Size: 110938
+MD5sum: bbb9cc35ecd948ae8124bfb30875cc04
+SHA1: 2dda9a23e766b956d078ab19684ccad52338d3b9
+SHA256: e72d9414ce4d949f3310834de8da22f08d7c2797e1592e99e7ac7998435e54e1
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
+Package: linux-system-monitor
+Version: 2.3.1-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Breaks: hp-z4-monitor (<< 2.0.0-1)
+Replaces: hp-z4-monitor (<< 2.0.0-1)
+Filename: pool/main/l/linux-system-monitor/linux-system-monitor_2.3.1-1_all.deb
+Size: 111110
+MD5sum: 6aec6c610b58e69ba74b246f906c5784
+SHA1: 6ffe19f0708bc395edc1319c0e1cf57928359166
+SHA256: 5ecfd4197839d44300fde804f7e3bdde9ccba5d5c91fe25e3943be08c9f0a9c0
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+
