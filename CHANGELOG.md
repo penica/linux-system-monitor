@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the upstream version after a hyphen.
 
+## 2.3.0
+
+- Added AMD k10temp die, CCD and fan-control measurements to both dashboards, history and Prometheus. Tctl-only alerts have a separate, opt-in threshold.
+- Fixed multi-package Intel readings. The dashboard, history and measured-temperature alerts now agree on the hottest package. CPU thermal colours in the terminal respect the configured thresholds.
+
 ## 2.2.0
 
 - Added opt-in webhook delivery for confirmed alerts, reminders, resolutions, weekly heartbeat and systemd unit failures.

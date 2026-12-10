@@ -49,7 +49,8 @@ Every name below includes the `sysmon_` prefix when queried. The table shows the
 | `collector_up` | collector | Last reported state, 1 for no reported problem and 0 for a reported problem |
 | `uptime_seconds`, `cpu_logical_processors` | — | Host uptime and logical processor count |
 | `cpu_usage_ratio` | — | Share of aggregate CPU time spent busy, from 0 to 1 |
-| `cpu_package_temperature_celsius`, `cpu_core_temperature_max_celsius` | — | Package and hottest core temperatures |
+| `cpu_package_temperature_celsius`, `cpu_core_temperature_max_celsius` | — | Hottest selected physical package or die temperature, and hottest Intel core |
+| `cpu_temperature_celsius` | package, kind | Per-device temperature. Kind is `package` for Intel, `die` for AMD Tdie or the hottest CCD, and `control` for AMD Tctl. The control series uses the fan-control scale. |
 | `cpu_frequency_hertz`, `cpu_frequency_max_hertz` | — | Mean and highest sampled CPU frequencies |
 | `load1`, `load5`, `load15` | — | System load averages over 1, 5 and 15 minutes |
 | `memory_total_bytes`, `memory_available_bytes`, `swap_total_bytes`, `swap_used_bytes` | — | RAM and swap capacity and usage |

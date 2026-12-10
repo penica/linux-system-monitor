@@ -343,14 +343,18 @@ class Sampler:
         cpu = current["cpu"]
         cores = sorted((n for n in cpu if n != "cpu"), key=lambda n: int(n[3:]))
         total = cpu_load(cpu["cpu"], previous["cpu"].get("cpu")) if "cpu" in cpu else None
-        package, hottest, freq_avg, freq_max = current["cpu_sensors"]
+        thermal = current["cpu_temperatures"]
+        freq_avg, freq_max = current["cpu_frequency"]
         values.update(
             {
                 "cpu.total": total,
-                "cpu.temp": package / 1000 if package is not None else None,
+                "cpu.temp": thermal["pkg_temp"],
                 "cpu.freq": freq_avg / 1e6 if freq_avg else None,
             }
         )
+
+        if thermal["control_temp"] is not None:
+            values["cpu.tctl"] = thermal["control_temp"]
 
         memory = current["memory"]
         mem_total, mem_avail = memory.get("MemTotal", 0), memory.get("MemAvailable", 0)
@@ -592,8 +596,7 @@ class Sampler:
                 "total": total,
                 "count": len(cores),
                 "cores": [cpu_load(cpu[n], previous["cpu"].get(n)) for n in cores],
-                "pkg_temp": values["cpu.temp"],
-                "core_temp_max": hottest / 1000 if hottest else None,
+                **thermal,
                 "freq_avg": values["cpu.freq"],
                 "freq_max": freq_max / 1e6 if freq_max else None,
             },

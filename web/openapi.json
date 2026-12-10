@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Linux System Monitor",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "license": {
       "name": "Apache-2.0",
       "identifier": "Apache-2.0"
@@ -70,7 +70,119 @@
                     },
                     "cpu": {
                       "type": "object",
-                      "additionalProperties": true
+                      "additionalProperties": true,
+                      "properties": {
+                        "pkg_temp": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "Hottest measured CPU package or selected die temperature."
+                        },
+                        "core_temp_max": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "Hottest Intel CPU core."
+                        },
+                        "control_temp": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "Highest AMD Tctl fan-control reading."
+                        },
+                        "temp_kind": {
+                          "enum": [
+                            "package",
+                            "die",
+                            "control",
+                            null
+                          ]
+                        },
+                        "temp_label": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "temp_source": {
+                          "enum": [
+                            "coretemp",
+                            "k10temp",
+                            null
+                          ]
+                        },
+                        "temp_package": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "packages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "kind",
+                              "label",
+                              "source",
+                              "temp",
+                              "control_temp",
+                              "ccd_max"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Intel package ID or backing device identifier."
+                              },
+                              "kind": {
+                                "enum": [
+                                  "package",
+                                  "die",
+                                  "control",
+                                  null
+                                ]
+                              },
+                              "label": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source": {
+                                "enum": [
+                                  "coretemp",
+                                  "k10temp"
+                                ]
+                              },
+                              "temp": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "description": "Measured package or die temperature in degrees Celsius."
+                              },
+                              "control_temp": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "description": "AMD Tctl fan-control reading."
+                              },
+                              "ccd_max": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "description": "Highest measured CCD temperature on this device."
+                              }
+                            }
+                          }
+                        }
+                      }
                     },
                     "memory": {
                       "type": "object",

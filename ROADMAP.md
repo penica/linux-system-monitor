@@ -29,12 +29,16 @@ The compatible native scrape endpoint, sample freshness, collector state and cor
 
 The opt-in generic webhook, independent queue, test command and operator-visible delivery status ship in 2.2.0. [Receiver contract](docs/WEBHOOK.md)
 
-## Candidate work after 2.2
+## CPU temperatures in 2.3.0
+
+The shared CPU collector covers Intel coretemp packages and AMD k10temp devices. Synthetic fixtures cover die, CCD, control-only and multiple-device layouts. A comparison with `sensors` and an alert and recovery on real AMD hardware remain open.
+
+## Candidate work after 2.3
 
 | Priority | Candidate | Acceptance signal |
 | --- | --- | --- |
 | Next | More telemetry and API compatibility fixtures | Extend native metrics to disk and service health. Publish representative JSON responses and check compatibility across minor releases. |
-| Next | Hardware coverage | Capture AMD and ARM fixtures for optional temperature sensors. |
+| Next | Hardware coverage | Collect redacted AMD hardware evidence and investigate ARM and board sensors using identified sources. |
 | Later | Receiver presets, signing and routing | Operators can select a compatible format and verify signatures for supported receivers. |
 | Later | Sign-in audit and token lifecycle | Record redacted security events, expose token expiry/last use and verify revocation. |
 | Later | Customizable general view | Operators can select summary measurements while detail tabs and accessible navigation remain available. |

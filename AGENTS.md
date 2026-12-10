@@ -15,6 +15,8 @@ Preserve the legacy /metrics output. Native Prometheus family names, units, type
 
 Webhook producers and email are independent. Keep destination credentials with the dedicated sender. Preserve event IDs across retries, confirmation and resolution semantics, and the public payload and redacted status contracts. Exercise deliveries only against local receivers during automated tests.
 
+CPU thermal consumers share the hwmon selector. Preserve measured package/die series separately from AMD fan-control readings. Test single-device, multi-device, control-only and missing-sensor behavior through the status, alert and metrics paths.
+
 ## Child DOX Index
 
 The root owns the application, packaging, tests and documentation.

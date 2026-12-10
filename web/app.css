@@ -410,7 +410,8 @@ main {
   margin-top: 8px;
 }
 .section > .panel + .charts,
-.section > .panel + .panel {
+.section > .panel + .panel,
+.section > .panel-row + .panel {
   margin-top: 12px;
 }
 .panel {

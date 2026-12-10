@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import re
 import subprocess
 import threading
 import time
@@ -290,15 +291,81 @@ class Filesystems:
 
 # ---------------------------------------------------------------- sampled each refresh
 
-def coretemp_paths():
-    for hwmon in Path("/sys/class/hwmon").glob("hwmon*"):
-        if read(hwmon / "name") == "coretemp":
-            packages, cores = [], []
-            for label_file in hwmon.glob("temp*_label"):
-                target = packages if read(label_file).startswith("Package") else cores
-                target.append(hwmon / label_file.name.replace("_label", "_input"))
-            return packages, cores
-    return [], []
+def _thermal_device_id(hwmon):
+    # hwmon indices can change when a driver reloads. Use the backing PCI or
+    # platform device (also available from the class link on older kernels).
+    device = hwmon / "device"
+    if device.exists():
+        return device.resolve().name
+    resolved = hwmon.resolve()
+    return resolved.parent.parent.name if resolved.parent.name == "hwmon" else hwmon.name
+
+
+def _cpu_device(hwmon, driver):
+    device_id = _thermal_device_id(hwmon)
+    readings = {}
+    labels = sorted(hwmon.glob("temp*_label"))
+    # Older k10temp chips only export a single, unlabelled temp1 (Tctl).
+    control_label = hwmon / "temp1_label"
+    if driver == "k10temp" and control_label not in labels:
+        labels.append(control_label)
+    for path in labels:
+        label = read(path)
+        if driver == "k10temp" and path.name == "temp1_label" and not path.exists():
+            label = "Tctl"
+        if driver == "coretemp":
+            package = re.fullmatch(r"Package id (\d+)", label)
+            if package:
+                device_id = package[1]
+            elif not re.fullmatch(r"Core \d+", label):
+                continue
+        elif label not in ("Tdie", "Tctl") and not re.fullmatch(r"Tccd[1-9]\d*", label):
+            continue
+        prefix = path.name.removesuffix("_label")
+        raw = read(hwmon / (prefix + "_input"))
+        if re.fullmatch(r"-?\d{1,9}", raw) and read(hwmon / (prefix + "_fault")) != "1":
+            readings[label] = int(raw) / 1000
+
+    cores = [v for k, v in readings.items() if k.startswith("Core ")]
+    ccds = [k for k in readings if k.startswith("Tccd")]
+    hottest_ccd = max(ccds, key=readings.get, default=None)
+    package_label = next((k for k in readings if k.startswith("Package ")), None)
+    if package_label:
+        kind, label = "package", package_label
+    elif "Tdie" in readings or hottest_ccd:
+        kind, label = "die", "Tdie" if "Tdie" in readings else hottest_ccd
+    elif "Tctl" in readings:
+        kind, label = "control", "Tctl"
+    else:
+        kind, label = None, None
+    return ({"id": device_id, "source": driver, "kind": kind, "label": label,
+             "temp": readings.get(label) if kind in ("package", "die") else None,
+             "control_temp": readings.get("Tctl"), "ccd_max": readings.get(hottest_ccd)},
+            max(cores, default=None))
+
+
+def cpu_temperatures(hwmon_root=Path("/sys/class/hwmon")):
+    """One current sample, in degrees Celsius. Physical and control readings stay separate."""
+    packages, cores = [], []
+    for hwmon in sorted(hwmon_root.glob("hwmon*")):
+        driver = read(hwmon / "name")
+        if driver in ("coretemp", "k10temp"):
+            package, core = _cpu_device(hwmon, driver)
+            packages.append(package)
+            if core is not None:
+                cores.append(core)
+    packages.sort(key=lambda p: p["id"])
+    measured = max((p for p in packages if p["temp"] is not None),
+                   key=lambda p: p["temp"], default=None)
+    control = max((p for p in packages if p["control_temp"] is not None),
+                  key=lambda p: p["control_temp"], default=None)
+    headline = measured or control or {}
+    return {"pkg_temp": measured["temp"] if measured else None,
+            "control_temp": control["control_temp"] if control else None,
+            "core_temp_max": max(cores, default=None),
+            "temp_kind": headline.get("kind"), "temp_label": headline.get("label"),
+            "temp_source": headline.get("source"), "temp_package": headline.get("id"),
+            "packages": packages}
 
 
 def network_counters():
@@ -354,12 +421,9 @@ def snapshot(sources):
             counters = tuple(int(fields[index]) for index in (5, 9, 3, 7, 12))
             disks[name] = (counters, sectors * 512 if sectors is not None else None)
 
-    packages, cores = sources["coretemp"]
-    temps = [t for t in (sensor(path) for path in packages) if t is not None]
-    core_temps = [t for t in (sensor(path) for path in cores) if t is not None]
+    temperatures = cpu_temperatures()
     freqs = [f for f in (sensor(path) for path in sources["cpufreq"]) if f is not None]
-    cpu_sensors = (max(temps) if temps else None, max(core_temps) if core_temps else None,
-                   sum(freqs) / len(freqs) if freqs else None, max(freqs) if freqs else None)
+    cpu_frequency = (sum(freqs) / len(freqs) if freqs else None, max(freqs, default=None))
 
     gpu_paths = sources["gpu_sensors"]
     gpu_sensors_now = {name: sensor(path) for name, path in gpu_paths.items()}
@@ -367,7 +431,8 @@ def snapshot(sources):
     hp = [(kind, label, sensor(value), read(fault) == "1")
           for kind, label, value, fault in sources.get("hp_sensors", ())]
     return {"time": time.monotonic(), "cpu": cpu, "memory": memory, "disks": disks,
-            "network": network_counters(), "pressure": pressure(), "cpu_sensors": cpu_sensors,
+            "network": network_counters(), "pressure": pressure(),
+            "cpu_temperatures": temperatures, "cpu_frequency": cpu_frequency,
             "gpu_sensors": gpu_sensors_now, "clocks": clocks, "hp_sensors": hp, "ecc": ecc_counts()}
 
 
@@ -457,7 +522,6 @@ class TopCpu:
 def build_sources(device):
     """Static sensor paths sampled by snapshot()."""
     return {
-        "coretemp": coretemp_paths(),
         "cpufreq": sorted(Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpufreq/scaling_cur_freq")),
         "gpu_sensors": gpu_sensors(device),
         "hp_sensors": hp_sensor_paths(),
@@ -493,7 +557,8 @@ THRESHOLDS = {
     "swap_alert_percent": (95, 50, 100, "alert", "Swap full alert at (with memory stalls)", "% used"),
     "memory_psi_alert": (10, 1, 100, "alert", "Memory stall alert at (PSI some, 1 min)", "%"),
     "ecc_corrected_alert": (1, 1, 100000, "alert", "Corrected ECC errors before alerting", "errors"),
-    "cpu_temp_alert": (95, 60, 110, "alert", "CPU package temperature alert at", "°C"),
+    "cpu_temp_alert": (95, 60, 110, "alert", "CPU package or die temperature alert at", "°C"),
+    "cpu_control_temp_alert": (0, 0, 130, "alert", "AMD Tctl alert on control-only hosts", "°C (0 = off)"),
     "gpu_temp_alert": (95, 60, 110, "alert", "GPU temperature alert at", "°C"),
     "ambient_alert": (35, 20, 50, "alert", "Ambient temperature alert at", "°C"),
     "alert_confirmations": (2, 1, 10, "alert", "Consecutive checks before alerting", "checks (1 min each)"),

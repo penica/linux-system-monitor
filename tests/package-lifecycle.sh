@@ -124,7 +124,11 @@ if systemctl is-active --quiet hp-z4-monitor-webhook || systemctl is-enabled --q
     echo "Webhook unexpectedly active or enabled on an unconfigured installation."
     exit 1
 fi
-curl -fsS "$base/api/status" | jq -e '.alerts.webhook.enabled == false'
+curl -fsS "$base/api/status" | jq -e '
+    .alerts.webhook.enabled == false and
+    (.cpu | has("control_temp") and (.packages | type == "array") and
+        (.pkg_temp == ([.packages[].temp | numbers] | max)) and
+        (.control_temp == ([.packages[].control_temp | numbers] | max)))'
 if [[ $leg == fresh ]]; then python3 tests/webhook-lifecycle.py; fi
 if [[ $leg == upgrade ]]; then
     curl -fsS "$history_url" | jq -e --argjson ts "$history_ts" '.series["cpu.total"] | any(.[][0]; . == $ts)'

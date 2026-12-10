@@ -71,6 +71,33 @@ def state_style(active):
             "deactivating": "medium", "reloading": "medium"}.get(active, "dim")
 
 
+def cpu_temperature_rows(thermal, limits):
+    rows = []
+    measured = thermal["pkg_temp"]
+    if measured is not None:
+        label = "CPU die " + thermal["temp_label"] if thermal["temp_kind"] == "die" else thermal["temp_label"]
+        rows.append((f"  {label} ", (f"{measured:g} C", usage_color(
+            measured, limits["cpu_temp_warn"], limits["cpu_temp_alert"]))))
+    if thermal["control_temp"] is not None:
+        value = thermal["control_temp"]
+        threshold = limits["cpu_control_temp_alert"]
+        triggered = measured is None and threshold > 0 and value >= threshold
+        rows.append(("  Fan control (Tctl) ", (f"{value:g} C", "high" if triggered else "dim")))
+    if measured is None and thermal["control_temp"] is None:
+        rows.append(("  CPU temperature unavailable (no readable package or die sensor)",))
+    if len(thermal["packages"]) > 1:
+        for device in thermal["packages"]:
+            readings = []
+            if device["temp"] is not None:
+                readings.append(f"{device['label']} {device['temp']:g} C")
+            if device["control_temp"] is not None:
+                readings.append(f"Tctl {device['control_temp']:g} C")
+            rows.append((f"    {device['source']} {device['id']}: " + (", ".join(readings) or "unavailable"),))
+    if thermal["core_temp_max"] is not None:
+        rows.append((f"  Hottest core {thermal['core_temp_max']:g} C",))
+    return rows
+
+
 def dashboard(current, previous, ctx, width):
     """Build screen rows. ctx holds static device info and the background pollers."""
     first = previous is current
@@ -97,18 +124,10 @@ def dashboard(current, previous, ctx, width):
     cores = sorted((name for name in cpu if name != "cpu"), key=lambda name: int(name[3:]))
     line((" CPU  |  ", "heading"), (f"{formatted(total, '.1f')}%", usage_color(total)),
          (f" overall  |  {len(cores)} logical CPUs", "heading"))
-    package, hottest, freq_avg, freq_max = current["cpu_sensors"]
-    pkg_c = package / 1000 if package is not None else None
-    core_c = formatted(hottest / 1000 if hottest is not None else None, '.0f')
-    clock = (f"{formatted(freq_avg / 1e6 if freq_avg else None, '.2f')} GHz avg"
-             f" / {formatted(freq_max / 1e6 if freq_max else None, '.2f')} max")
-    if width >= 72:
-        line("  Package ", (f"{formatted(pkg_c, '.0f')} C", usage_color(pkg_c, 80, 95)),
-             f"   hottest core {core_c} C   clock {clock}")
-    else:
-        line("  Package ", (f"{formatted(pkg_c, '.0f')} C", usage_color(pkg_c, 80, 95)),
-             f"   core max {core_c} C")
-        line(f"  Clock {clock}")
+    rows.extend(cpu_temperature_rows(current["cpu_temperatures"], load_thresholds()))
+    freq_avg, freq_max = current["cpu_frequency"]
+    line(f"  Clock {formatted(freq_avg / 1e6 if freq_avg else None, '.2f')} GHz avg"
+         f" / {formatted(freq_max / 1e6 if freq_max else None, '.2f')} max")
     columns = max(1, min(4, (width - 1) // 19))
     bar_width = min(16, max(3, (width - 1) // columns - 16))
     for start in range(0, len(cores), columns):

@@ -21,6 +21,9 @@ sysmon_cpu_logical_processors 4
 # HELP sysmon_cpu_package_temperature_celsius CPU package temperature in degrees Celsius.
 # TYPE sysmon_cpu_package_temperature_celsius gauge
 sysmon_cpu_package_temperature_celsius 48
+# HELP sysmon_cpu_temperature_celsius CPU temperature by device and kind. AMD control is the fan-control scale.
+# TYPE sysmon_cpu_temperature_celsius gauge
+sysmon_cpu_temperature_celsius{kind="package",package="0"} 48
 # HELP sysmon_cpu_usage_ratio Fraction of CPU time spent busy.
 # TYPE sysmon_cpu_usage_ratio gauge
 sysmon_cpu_usage_ratio 0.5

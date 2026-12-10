@@ -57,6 +57,7 @@ NVIDIA = {
 MIXED = dict(
     CPU_ONLY,
     gpus=[INTEL, NVIDIA, dict(NVIDIA, id="GPU-456", pdev="00000000:05:00.0")],
+    cpu=dict(CPU_ONLY["cpu"], packages=[{"id": "0", "kind": "package", "temp": 48, "control_temp": None}]),
     ecc={"ce": 2, "ue": 0},
 )
 NULL = dict(

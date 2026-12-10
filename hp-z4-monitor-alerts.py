@@ -31,7 +31,7 @@ import time
 
 sys.path.insert(0, os.environ.get("COLLECT_PATH", str(Path(__file__).resolve().parent)))
 import monitor_hook_queue as webhook
-from hp_z4_monitor_collect import SERVICES as WATCHED, load_thresholds, nvidia_status, time_to_full  # noqa: E402
+from hp_z4_monitor_collect import SERVICES as WATCHED, cpu_temperatures, load_thresholds, nvidia_status, time_to_full  # noqa: E402
 
 ALERT_TO = os.environ.get("ALERT_TO", "")
 ALERT_FROM = os.environ.get("ALERT_FROM", "root@" + socket.gethostname())
@@ -231,10 +231,17 @@ def hardware_problems(limits):
 
 
 def temperature_problems(limits):
-    """CPU package (coretemp), GPU package (xe) and system ambient (HP firmware)."""
+    """Check measured CPU, optional control-only CPU, GPU and system temperatures."""
     problems = {}
-    checks = [("coretemp", "temp", lambda l: l.startswith("Package"), "cpu", "CPU package", "cpu_temp_alert"),
-              ("xe", "temp", lambda l: l == "pkg", "gpu", "GPU", "gpu_temp_alert"),
+    cpu = cpu_temperatures()
+    control_only = cpu["temp_kind"] == "control"
+    threshold = limits["cpu_control_temp_alert"] if control_only else limits["cpu_temp_alert"]
+    temp = cpu["control_temp"] if control_only else cpu["pkg_temp"]
+    if temp is not None and threshold and temp >= threshold:
+        key = "temp:cpu_control" if control_only else "temp:cpu"
+        problems[key] = (f"CPU {cpu['temp_kind']} temperature ({cpu['temp_label']}, device "
+                         f"{cpu['temp_package']}) is {temp:g} °C (alert at {threshold:g} °C)")
+    checks = [("xe", "temp", lambda l: l == "pkg", "gpu", "GPU", "gpu_temp_alert"),
               ("hp_wmi_sensors", "temp", lambda l: "Ambient" in l, "ambient", "System ambient", "ambient_alert")]
     for driver, prefix, match, key, name, setting in checks:
         readings = [read_number(path) for hwmon in hwmon_by_name(driver)
