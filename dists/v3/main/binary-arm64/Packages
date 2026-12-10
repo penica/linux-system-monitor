@@ -17,3 +17,22 @@ Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU t
  Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
  Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
 
+Package: linux-system-monitor
+Version: 3.0.1-1
+Architecture: all
+Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
+Recommends: smartmontools
+Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
+Filename: pool/v3/main/l/linux-system-monitor/linux-system-monitor_3.0.1-1_all.deb
+Size: 124318
+MD5sum: 3845a133a7b837d7865f8d223c60440c
+SHA1: 14fa2afe37ddab0cd4a04fe35b2a5e4c59710e5e
+SHA256: b8c714b9ea89641b8aa9269d53977388893014d22051f6232e01e01bac01b053
+Section: admin
+Priority: optional
+Homepage: https://github.com/penica/linux-system-monitor
+Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
+ Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.
+ Supports Intel Xe and NVIDIA driver utilities alongside CPU-only systems.
+

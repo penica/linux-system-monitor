@@ -5,19 +5,19 @@ Origin: Linux System Monitor
 Label: Linux System Monitor
 Suite: stable
 Codename: stable
-Date: Thu, 10 Dec 2026 00:54:17 GMT
+Date: Thu, 10 Dec 2026 11:57:45 GMT
 Architectures: amd64 arm64
 Components: main
 Acquire-By-Hash: yes
 SHA256:
- 70be1ce99e583950eb19afc997cf77006f1f63de16ad182feb9712ee1df78d25 10299 main/binary-amd64/Packages
- 36b1a3d412c69a4508030e6f92cd86d794729c20975f3dee1e1648c80ce82c2a 1997 main/binary-amd64/Packages.gz
- 70be1ce99e583950eb19afc997cf77006f1f63de16ad182feb9712ee1df78d25 10299 main/binary-arm64/Packages
- 36b1a3d412c69a4508030e6f92cd86d794729c20975f3dee1e1648c80ce82c2a 1997 main/binary-arm64/Packages.gz
+ 2f5c73c32dfe0bfcad6b598cf4714aa0d582c45e42cd776cdace2eaa752f9e4a 11948 main/binary-amd64/Packages
+ 2021ebd22ca466ecf16e0063b76c74c78e8df0aae9656896a6a01a774e6e841b 2221 main/binary-amd64/Packages.gz
+ 2f5c73c32dfe0bfcad6b598cf4714aa0d582c45e42cd776cdace2eaa752f9e4a 11948 main/binary-arm64/Packages
+ 2021ebd22ca466ecf16e0063b76c74c78e8df0aae9656896a6a01a774e6e841b 2221 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQR2qOHGb0M33sJrZO0X2pFmdo3IcgUCaxn4OQAKCRAX2pFmdo3I
-cklaAQC4K0Wt8/gMdGKF1OgOUVkx63ptYTJBspZqFQdBZQB3VwD/aSC+595hUAK0
-xISXBMwJiNCurUnt8d9R2Er79ysQlQk=
-=2J4l
+iHUEARYKAB0WIQR2qOHGb0M33sJrZO0X2pFmdo3IcgUCaxqTuQAKCRAX2pFmdo3I
+crj1AP0Z6a4X7Ddu08KK4n+yXZTtT1B4xd4WCLsHCSXfDOOsxAD+NqAQxnQWMBMi
+ihR5hM14Fn1LOFZVn9iog0GTQVfufQ0=
+=UsdZ
 -----END PGP SIGNATURE-----
