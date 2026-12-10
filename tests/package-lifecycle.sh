@@ -150,7 +150,12 @@ mkdir "$tmp/download"
 if [[ $leg == fresh ]]; then
     apt_get install -y linux-system-monitor
 else
-    sudo --preserve-env=DEBIAN_FRONTEND apt -y -o "Dir::Etc::sourcelist=$source_dir/lsm-ci-candidate.list" -o Dir::Etc::sourceparts=- upgrade
+    # Keep the distribution repositories available for new dependencies. Hold
+    # unrelated upgrades on this disposable VM so runner software stays intact.
+    mapfile -t unrelated < <(LC_ALL=C apt list --upgradable 2>/dev/null |
+        awk -F/ -v old="$prefix" 'NF > 1 && $1 != "linux-system-monitor" && $1 != old {print $1}')
+    if (( ${#unrelated[@]} )); then sudo apt-mark hold "${unrelated[@]}" >/dev/null; fi
+    sudo --preserve-env=DEBIAN_FRONTEND apt -y upgrade
     if [[ $leg == upgrade && ${proxy:-} == nginx ]]; then
         [[ $(dpkg-query -W -f='${Version}' "$prefix") == 2.3.2-1 ]]
     fi
@@ -161,6 +166,7 @@ dpkg-deb -x "dist/linux-system-monitor_${package}_all.deb" "$unpacked"
 diff -qr --exclude=__pycache__ "$unpacked/usr/lib/linux-system-monitor" /usr/lib/linux-system-monitor
 # Kernel modules are host-specific. Validate kmod resolution using the installed
 # package without loading a driver on the hosted VM.
+dpkg-query -W -f='${db:Status-Status}\n' kmod lm-sensors | diff -u <(printf 'installed\ninstalled\n') -
 alias_file=/usr/lib/modprobe.d/linux-system-monitor-hwmon.conf
 sensor_alias=wmi:8F1F6435-9F42-42C8-BADC-0E9424F20C9A
 [[ $(dpkg-query -S "$alias_file") == "linux-system-monitor: $alias_file" ]]
