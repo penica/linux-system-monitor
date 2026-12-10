@@ -164,15 +164,17 @@ def import_state():
         if not dst.parent.exists():
             dst.parent.mkdir(mode=0o700)
             os.chown(dst.parent, identity.pw_uid, identity.pw_gid)
-        with tempfile.NamedTemporaryFile(dir=dst.parent, delete=False) as out:
-            temporary = Path(out.name)
+        fd, temporary = tempfile.mkstemp(dir=dst.parent)
         try:
-            shutil.copyfile(src, temporary)
-            os.chown(temporary, identity.pw_uid, identity.pw_gid)
-            temporary.chmod(mode)
+            with os.fdopen(fd, "wb") as out, src.open("rb") as source:
+                shutil.copyfileobj(source, out)
+                out.flush()
+                os.fchown(out.fileno(), identity.pw_uid, identity.pw_gid)
+                os.fchmod(out.fileno(), mode)
+                os.fsync(out.fileno())
             os.replace(temporary, dst)
         finally:
-            temporary.unlink(missing_ok=True)
+            Path(temporary).unlink(missing_ok=True)
     folder.rename(done)
 
 

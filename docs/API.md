@@ -1,5 +1,8 @@
 # HTTP API
 
+A local-only installation serves the read API on loopback. Once a managed HTTPS endpoint exists, the backend requires a signed-in session or a read-only bearer token on both the proxy and loopback paths. `GET api/version` remains public.
+
+
 Use the full configured HTTPS base URL including its path and trailing slash. The OpenAPI 3.1 contract is available at `openapi.json` relative to that URL. The local loopback origin exposes telemetry for local users. The managed HTTPS route enforces the configured client networks and requires a session or read-only token for telemetry.
 
 Create a token in **Settings → Manage sign-in, passkeys and API tokens**. Copy its value once and store it as a secret. Revoking the token takes effect on its next request. To query from an interactive Bash terminal without putting the secret in shell history or the curl process arguments:

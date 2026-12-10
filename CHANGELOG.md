@@ -10,6 +10,7 @@ Versions follow Semantic Versioning 2.0.0. Debian packaging revisions follow the
 
 - Standardized the CLI, services, filesystem paths, web interface, proxy configuration and Debian package on Linux System Monitor.
 - The series-label gauge on `/metrics` is now `linux_system_monitor`. Existing read-only tokens still work after transfer. Sign in again after migration.
+- Filesystem monitoring now considers all eligible local and network mounts, including mount points previously excluded on the original installation.
 - Added a signed `v3` APT suite and an offline transfer for 2.x data. Existing subscriptions remain on `stable`. [Major upgrade guide](docs/UPGRADE.md)
 
 ## 2.3.1
