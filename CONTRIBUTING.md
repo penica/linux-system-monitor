@@ -17,6 +17,10 @@ Rehearse lifecycle or HTTPS changes on a disposable systemd machine. Exercise a 
 
 The scrape tests run `promtool check metrics` on CPU-only, Intel, mixed-GPU and missing-sensor fixtures. When deliberately adding a metric, review its name, type, unit and labels against the reference and update the mixed-host fixture.
 
+## Package lifecycle CI
+
+Every pull request, push to main and release tag runs two independent jobs on fresh GitHub-hosted Ubuntu 26.04 systemd VMs. The fresh job installs, starts, removes and purges the candidate. The upgrade job starts from the highest strictly older package in the signed public archive, installs the transition package, verifies an existing history point after upgrade, and checks the same removal contracts. When a PR keeps the current version, the baseline is the release before that version. Each job tests the exact package artifacts using a local APT archive and a disposable signing key. Both jobs must pass for publication. The release key is used only in the publishing job.
+
 ## Releases
 
 Maintain VERSION, the upstream portion of packaging/control, OpenAPI info.version, CHANGELOG.md and docs/releases/vVERSION.md together. Use a major version for incompatible API/authentication changes, a minor version for compatible features and a patch for compatible fixes. Tag the reviewed commit with vVERSION and push the tag. The release workflow tests and builds the package, signs the APT index with the repository-specific signing subkey, updates the apt branch and publishes the .deb and SHA256SUMS on GitHub Releases. Key rollover requires publishing the new public key and updating the pinned installer fingerprint. Keep the primary secret key under separate administrator custody.
