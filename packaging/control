@@ -1,5 +1,5 @@
 Package: linux-system-monitor
-Version: 2.3.1-1
+Version: 3.0.0-1
 Architecture: all
 Section: admin
 Priority: optional
@@ -7,8 +7,6 @@ Homepage: https://github.com/penica/linux-system-monitor
 Maintainer: Linux System Monitor Project <31555141+penica@users.noreply.github.com>
 Depends: python3 (>= 3.10), python3-fido2 (>= 2.0.0), systemd, init-system-helpers, iproute2, util-linux, adduser, ca-certificates, openssl, curl, debconf (>= 0.5) | debconf-2.0
 Recommends: smartmontools
-Breaks: hp-z4-monitor (<< 2.0.0-1)
-Replaces: hp-z4-monitor (<< 2.0.0-1)
 Suggests: nginx, caddy, certbot, python3-certbot-nginx, apache2-utils, default-mta | mail-transport-agent
 Description: Workstation terminal and web monitoring with Intel and NVIDIA GPU telemetry
  Local system metrics, SQLite history, thermal alerts and optional SMART monitoring.

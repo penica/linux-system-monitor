@@ -1,4 +1,4 @@
-"""Data collection shared by system-monitor.py (terminal) and hp-z4-monitor-web.
+"""Data collection shared by system-monitor.py (terminal) and linux-system-monitor-web.
 
 Shared by the packaged helper, terminal, alerts and web service.
 """
@@ -15,23 +15,20 @@ import time
 
 
 DRM = Path("/sys/class/drm")
-HELPER_RUN = Path("/run/hp-z4-monitor")
-HELPER_UNIT = "hp-z4-monitor-helper.service"
+HELPER_RUN = Path("/run/linux-system-monitor")
+HELPER_UNIT = "linux-system-monitor-helper.service"
 GPU_FIELDS = ("utilization.gpu", "memory.used", "memory.total", "utilization.compute",
               "utilization.render", "utilization.media", "utilization.copy")
 GPU_NAMES = {"0xe223": "Intel Arc Pro B70"}
-# (label, unit). Only systemd state is read: never poll llama.cpp endpoints here,
-# because those reset the router's idle-sleep timer (maintenance log 2026-12-03).
 def monitored_services():
-    config = Path("/etc/hp-z4-monitor-system/services.list")
+    config = Path("/etc/linux-system-monitor-system/services.list")
     units = (config.read_text().splitlines() if config.exists() else
-             [HELPER_UNIT, "hp-z4-monitor-alerts.service", "hp-z4-monitor-web.service"])
+             [HELPER_UNIT, "linux-system-monitor-alerts.service", "linux-system-monitor-web.service"])
     return tuple((unit.removesuffix(".service"), unit) for line in units
                  if (unit := line.partition("#")[0].strip()))
 
 
 SERVICES = monitored_services()
-FS_EXCLUDE_PREFIXES = ("/mnt/protected",)
 NETWORK_FS = ("nfs", "nfs4", "cifs", "smb3")
 IFF_UP, IFF_LOOPBACK = 0x1, 0x8
 
@@ -249,7 +246,7 @@ class Filesystems:
         for line in read("/proc/self/mounts").splitlines():
             source, target, fstype = line.split()[:3]
             target = target.replace("\\040", " ")
-            if target.startswith(FS_EXCLUDE_PREFIXES) or source in seen:
+            if source in seen:
                 continue
             if fstype in NETWORK_FS or (source.startswith("/dev/") and not source.startswith("/dev/loop")):
                 seen.add(source)
@@ -548,7 +545,7 @@ def disk_ids():
 
 # ---------------------------------------------------------------- thresholds
 
-THRESHOLDS_FILE = Path(os.environ.get("THRESHOLDS_FILE", "/etc/hp-z4-monitor/thresholds.json"))
+THRESHOLDS_FILE = Path(os.environ.get("THRESHOLDS_FILE", "/etc/linux-system-monitor-thresholds/thresholds.json"))
 # name: (default, minimum, maximum, group, label, unit). Groups: "alert" drives emails,
 # "display" only colours the dashboards. Edited on the web page or in the JSON file.
 THRESHOLDS = {

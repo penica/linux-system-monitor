@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LAN web monitor for Linux systems, run as hp-z4-monitor-web.service.
+"""LAN web monitor for Linux systems, run as linux-system-monitor-web.service.
 
 Serves the dashboard and JSON API on 127.0.0.1:8098. Nginx can proxy it to a management LAN. History lives in SQLite:
 10 s detail for 48 h, 1 min for 30 days, 15 min for 1 year.
@@ -44,7 +44,7 @@ from monitor_auth import (
     SESSION_SECONDS,
     CHALLENGE_SECONDS,
 )
-from hp_z4_monitor_collect import (  # noqa: E402
+from linux_system_monitor_collect import (  # noqa: E402
     SERVICES,
     Filesystems,
     Poller,
@@ -70,10 +70,10 @@ from hp_z4_monitor_collect import (  # noqa: E402
 
 BIND = os.environ.get("BIND", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8098"))
-STATE = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/hp-z4-monitor-web"))
-RUNTIME = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/hp-z4-monitor-web"))
-STATIC = Path(os.environ.get("STATIC_DIR", "/usr/share/hp-z4-monitor/web"))
-ALERTS = Path("/run/hp-z4-monitor-alerts/active.json")
+STATE = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/linux-system-monitor-web"))
+RUNTIME = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/linux-system-monitor-web"))
+STATIC = Path(os.environ.get("STATIC_DIR", "/usr/share/linux-system-monitor/web"))
+ALERTS = Path("/run/linux-system-monitor-alerts/active.json")
 CREDENTIALS = os.environ.get("CREDENTIALS_DIRECTORY")
 # Pairs that must stay ordered: warning colour below the alert level.
 ORDERED = (
@@ -645,7 +645,7 @@ def make_handler(sampler, history):
     account = Account(STATE)
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "hp-z4-monitor-web"
+        server_version = "linux-system-monitor-web"
         sys_version = ""
 
         def log_message(self, *args):
@@ -675,7 +675,13 @@ def make_handler(sampler, history):
             self.send(200, json.dumps(data, separators=(",", ":")))
 
         def managed(self):
-            return self.headers.get("X-HPZ4-Proxy") == "managed"
+            # Once HTTPS is configured, losing a proxy header must never expose local mode.
+            if ENDPOINT.exists() or self.headers.get("X-Monitor-Proxy") == "managed":
+                return True
+            return any(
+                name.lower().startswith("x-") and name.lower().endswith("-proxy") and value == "managed"
+                for name, value in self.headers.items()
+            )
 
         def cookie(self, name):
             cookies = SimpleCookie()
@@ -833,13 +839,13 @@ def make_handler(sampler, history):
                                  monitor_prometheus.CONTENT_TYPE)
             if path == "/metrics":
                 lines = [
-                    "# HELP hp_z4_monitor Latest Linux system monitor sample, one series label per metric",
-                    "# TYPE hp_z4_monitor gauge",
+                    "# HELP linux_system_monitor Latest Linux system monitor sample, one series label per metric",
+                    "# TYPE linux_system_monitor gauge",
                 ]
                 for name, value in sorted(sampler.values.items()):
                     if value is not None and math.isfinite(value):
                         label = name.replace("\\", "\\\\").replace('"', '\\"')
-                        lines.append(f'hp_z4_monitor{{series="{label}"}} {value}')
+                        lines.append(f'linux_system_monitor{{series="{label}"}} {value}')
                 return self.send(200, "\n".join(lines) + "\n", "text/plain; version=0.0.4")
             name = "index.html" if path == "/" else path.lstrip("/")
             if name in STATIC_TYPES:

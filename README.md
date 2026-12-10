@@ -6,13 +6,13 @@ The CPU view includes every Intel `coretemp` package and AMD `k10temp` device. I
 
 ## Install on Ubuntu 26.04 LTS
 
-On amd64 or arm64, run the following command on the workstation. It installs the project’s scoped APT signing key and repository, then starts the package installer.
+On amd64 or arm64, run the following command on the server. It installs the project’s scoped APT signing key and repository, then starts the package installer.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/penica/linux-system-monitor/main/install.sh | sudo sh
 ```
 
-Future releases arrive through the normal APT commands:
+Updates within version 3 arrive through the normal APT commands:
 
 ```sh
 sudo apt update
@@ -24,11 +24,11 @@ For a one-time installation, download the versioned Debian package and SHA256SUM
 ## Open the monitor
 
 - **Terminal:** run `linux-system-monitor`.
-- **Local dashboard:** open `http://127.0.0.1:8098/`.
+- **Local-only dashboard:** open `http://127.0.0.1:8098/`.
 - **HTTPS dashboard:** choose **Yes** when the installer offers web access. It lists existing sites, detects Nginx or Caddy and offers to install or start your choice when needed. Enter a URL such as `https://workstation.example.org/monitor/` and the client networks that may access it.
 - **Certificates:** reuse a matching certificate, supply PEM files, request Let's Encrypt over HTTP-01, or use Cloudflare DNS-01 for a private or split-DNS host. DNS-01 checks public TXT visibility with independent external resolvers.
-- **First login:** open the HTTPS URL. Run `sudo linux-system-monitor-setup setup-code` on the workstation and enter the code to choose your own password. In **Settings → Manage sign-in, passkeys and API tokens**, register a platform passkey or hardware FIDO2 key. Sign in with a passkey once to enable passwordless-only access.
-- **Upgrade from 1.1:** keep the existing URL and certificate. The old generated password doubles as the first-time setup code. Replace Basic Auth integrations with read-only bearer tokens.
+- **First login:** open the HTTPS URL. Run `sudo linux-system-monitor-setup setup-code` on the server and enter the code to choose your own password. In **Settings → Manage sign-in, passkeys and API tokens**, register a platform passkey or hardware FIDO2 key. Sign in with a passkey once to enable passwordless-only access.
+- **Existing 2.x servers** use a separate signed APT suite. Follow the [3.x migration guide](docs/UPGRADE.md) to preserve history, logins, API tokens and alerts.
 
 Check deployment with `sudo linux-system-monitor-setup status`. Change HTTPS settings with `sudo dpkg-reconfigure linux-system-monitor`.
 

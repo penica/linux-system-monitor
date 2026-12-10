@@ -1,12 +1,12 @@
 "use strict";
-// HP Z4 web monitor. All server-provided strings are inserted with textContent.
+// Linux system web monitor. All server-provided strings are inserted with textContent.
 
 const SVG = "http://www.w3.org/2000/svg";
 const SLOTS = ["--s1", "--s2", "--s3", "--s4", "--s5"];
 const STATUS_INTERVAL = 2000;
 const TAB_IDS = ["general", "cpu", "cooling", "memory", "gpu", "storage", "network", "services", "settings"];
 
-let range = Number(localStorage.getItem("hpz4.range")) || 3600;
+let range = Number(localStorage.getItem("linux-system-monitor.range")) || 3600;
 let lastStatus = null;
 let charts = [];
 let chartKey = "";
@@ -71,12 +71,12 @@ function applyTheme(theme) {
   if (theme === "auto") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
   document.getElementById("theme").textContent = `Theme: ${theme}`;
-  localStorage.setItem("hpz4.theme", theme);
+  localStorage.setItem("linux-system-monitor.theme", theme);
   charts.forEach(c => c.draw());
 }
 document.getElementById("theme").addEventListener("click", () => {
   const order = ["auto", "light", "dark"];
-  applyTheme(order[(order.indexOf(localStorage.getItem("hpz4.theme") || "auto") + 1) % 3]);
+  applyTheme(order[(order.indexOf(localStorage.getItem("linux-system-monitor.theme") || "auto") + 1) % 3]);
 });
 
 // ------------------------------------------------------------ chart
@@ -401,7 +401,7 @@ function scheduleHistory() {
 document.querySelectorAll("[data-range]").forEach(button => {
   button.addEventListener("click", () => {
     range = Number(button.dataset.range);
-    localStorage.setItem("hpz4.range", range);
+    localStorage.setItem("linux-system-monitor.range", range);
     markRange();
     loadHistory();
     scheduleHistory();
@@ -1091,7 +1091,7 @@ if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEven
 
 initTabs();
 switchTab(activeTab(), false);
-applyTheme(localStorage.getItem("hpz4.theme") || "auto");
+applyTheme(localStorage.getItem("linux-system-monitor.theme") || "auto");
 markRange();
 scheduleHistory();
 loadSettings();

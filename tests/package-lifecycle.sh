@@ -3,7 +3,12 @@
 set -euo pipefail
 
 leg=${1:?expected fresh or upgrade}
-[[ $leg == fresh || $leg == upgrade ]]
+case "$leg" in
+    fresh) ;;
+    upgrade-nginx|upgrade-caddy) proxy=${leg#upgrade-}; leg=upgrade ;;
+    *) exit 2 ;;
+esac
+source "$(dirname "$0")/lifecycle-https.sh"
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && $(cat /proc/1/comm) == systemd ]]
 if dpkg-query -W linux-system-monitor >/dev/null 2>&1 || ss -Hln 'sport = :8098' | grep -q .; then
     echo "Lifecycle test needs a fresh VM with the monitor port free." >&2
@@ -22,22 +27,22 @@ source_dir=/etc/apt/sources.list.d
 public_source="$source_dir/lsm-ci-public.list"
 key_dir=/etc/apt/keyrings
 base=http://127.0.0.1:8098
-units=(hp-z4-monitor-helper hp-z4-monitor-alerts hp-z4-monitor-web)
+units=(linux-system-monitor-helper linux-system-monitor-alerts linux-system-monitor-web)
 apt_get() { sudo --preserve-env=DEBIAN_FRONTEND apt-get -o Acquire::Retries=3 "$@"; }
 diagnose() {
-    sudo journalctl -b --no-pager -n 40 -u hp-z4-monitor-web -u hp-z4-monitor-alerts -u hp-z4-monitor-helper >&2
+    sudo journalctl -b --no-pager -n 40 -u linux-system-monitor-web -u linux-system-monitor-alerts -u linux-system-monitor-helper >&2
 }
 trap 'result=$?; if ((result)); then diagnose; fi; exit "$result"' EXIT
 
 verify_running() {
-    local expected=$1
+    local expected=$1 prefix=${2:-linux-system-monitor}
     for _ in {1..30}; do
         if curl -fsS "$base/api/version" | jq -e --arg v "$expected" '.version == $v' >/dev/null &&
-            systemctl is-active --quiet hp-z4-monitor-web; then break; fi
+            systemctl is-active --quiet "$prefix-web"; then break; fi
         sleep 1
     done
     curl -fsS "$base/api/version" | jq -e --arg v "$expected" '.version == $v'
-    for unit in "${units[@]}"; do systemctl is-active "$unit"; done
+    for unit in helper alerts web; do systemctl is-active "$prefix-$unit"; done
 }
 
 verify_removal() {
@@ -45,15 +50,15 @@ verify_removal() {
     for unit in "${units[@]}"; do
         if systemctl is-active --quiet "$unit"; then echo "$unit still active after remove"; exit 1; fi
     done
-    if systemctl is-active --quiet hp-z4-monitor-webhook; then echo "Webhook still active"; exit 1; fi
+    if systemctl is-active --quiet linux-system-monitor-webhook; then echo "Webhook still active"; exit 1; fi
     if [[ $leg == fresh ]]; then sudo test -f /etc/linux-system-monitor/webhook.json; fi
-    sudo test -f /etc/hp-z4-monitor-web/write.secret
+    sudo test -f /etc/linux-system-monitor-web/write.secret
     apt_get purge -y "$@"
     sudo test ! -e /etc/linux-system-monitor/webhook.json
-    sudo test ! -e /var/lib/hp-z4-monitor-webhook
+    sudo test ! -e /var/lib/linux-system-monitor-webhook
     sudo test ! -e /etc/linux-system-monitor/webhook.enabled
-    sudo test ! -e /etc/hp-z4-monitor-web/write.secret
-    sudo test -s /var/lib/hp-z4-monitor-web/history.sqlite3
+    sudo test ! -e /etc/linux-system-monitor-web/write.secret
+    sudo test -s /var/lib/linux-system-monitor-web/history.sqlite3
     for unit in "${units[@]}"; do
         [[ $(systemctl show --property=LoadState --value "$unit.service") == not-found ]]
     done
@@ -68,17 +73,15 @@ if [[ $leg == upgrade ]]; then
     sudo install -m 644 packaging/apt/archive-key.asc "$key_dir/lsm-ci-public.asc"
     echo "deb [signed-by=$key_dir/lsm-ci-public.asc] https://raw.githubusercontent.com/penica/linux-system-monitor/apt stable main" | sudo tee "$public_source" >/dev/null
     apt_get update -o APT::Update::Error-Mode=any
-    baseline=""
-    while read -r previous; do
-        if dpkg --compare-versions "$previous" lt "$package" &&
-           { [[ -z $baseline ]] || dpkg --compare-versions "$previous" gt "$baseline"; }; then
-            baseline=$previous
-        fi
-    done < <(apt-cache madison linux-system-monitor | awk '{print $3}')
-    if [[ -z $baseline ]]; then echo "No previous signed package below $package in the public index."; exit 1; fi
-    echo "Testing the public $baseline to candidate $package upgrade"
-    apt_get install -y "hp-z4-monitor=$baseline" "linux-system-monitor=$baseline"
-    verify_running "${baseline%-*}"
+    baseline=2.3.1-1
+    apt_get install -y "linux-system-monitor=$baseline"
+    prefix=$(basename "$(dirname "$(readlink -f /usr/bin/linux-system-monitor)")")
+    # The 2.x transition package has the name of the previous runtime directory.
+    apt_get install -y "$prefix=$baseline"
+    verify_running "${baseline%-*}" "$prefix"
+    # Direct dpkg upgrades must leave the baseline installed and operational.
+    if sudo dpkg --unpack "dist/linux-system-monitor_${package}_all.deb"; then exit 1; fi
+    verify_running "${baseline%-*}" "$prefix"
     history_url="$base/api/history?series=cpu.total&range=600"
     history_ts=""
     for _ in {1..45}; do
@@ -87,6 +90,15 @@ if [[ $leg == upgrade ]]; then
         sleep 1
     done
     [[ -n $history_ts ]]
+    prepare_https
+    activate_https
+    account_check seed
+    sudo systemctl stop "$prefix-access.timer" "$prefix-backup.timer"
+    sudo systemctl stop "$prefix-*.service"
+    sudo install -m 0644 /dev/null "/etc/$prefix/thresholds.json"
+    echo '{"fs_warn_percent":79}' | sudo tee "/etc/$prefix/thresholds.json" >/dev/null
+    sudo python3 -I tools/cold-transfer.py export /var/lib/linux-system-monitor-import
+    apt_get remove -y linux-system-monitor
     sudo rm -- "$public_source"
 fi
 
@@ -98,29 +110,24 @@ cp packaging/apt/publish.py "$tmp/publisher/"
 echo "$fingerprint" > "$tmp/publisher/fingerprint"
 python3 "$tmp/publisher/publish.py" "$tmp/apt" dist/*.deb
 gpg --armor --export "$fingerprint" | sudo tee "$key_dir/lsm-ci-candidate.asc" >/dev/null
-echo "deb [signed-by=$key_dir/lsm-ci-candidate.asc] file:$tmp/apt stable main" | sudo tee "$source_dir/lsm-ci-candidate.list" >/dev/null
+echo "deb [signed-by=$key_dir/lsm-ci-candidate.asc] file:$tmp/apt v3 main" | sudo tee "$source_dir/lsm-ci-candidate.list" >/dev/null
 apt_get update -o APT::Update::Error-Mode=any
 apt-cache policy linux-system-monitor
 # Fetch from the candidate-only monitor source. This also covers same-version
 # PR builds whose payload differs from the currently published release.
 mkdir "$tmp/download"
-(cd "$tmp/download" && apt-get download "linux-system-monitor=$package" "hp-z4-monitor=$package" && sha256sum -c "$root/dist/SHA256SUMS")
-if [[ $leg == upgrade ]]; then
-    apt_get install -y --only-upgrade linux-system-monitor hp-z4-monitor
-    [[ $(dpkg-query -W -f='${Version}' hp-z4-monitor) == "$package" ]]
-else
-    apt_get install -y linux-system-monitor
-fi
+(cd "$tmp/download" && apt-get download "linux-system-monitor=$package" && sha256sum -c "$root/dist/SHA256SUMS")
+apt_get install -y linux-system-monitor
 [[ $(dpkg-query -W -f='${Version}' linux-system-monitor) == "$package" ]]
 unpacked="$tmp/unpacked"
 dpkg-deb -x "dist/linux-system-monitor_${package}_all.deb" "$unpacked"
-diff -qr --exclude=__pycache__ "$unpacked/usr/lib/hp-z4-monitor" /usr/lib/hp-z4-monitor
+diff -qr --exclude=__pycache__ "$unpacked/usr/lib/linux-system-monitor" /usr/lib/linux-system-monitor
 verify_running "$version"
 curl -fsS --retry 8 --retry-all-errors --retry-delay 1 "$base/metrics/prometheus" > "$tmp/native.prom"
 promtool check metrics < "$tmp/native.prom"
 grep -Fqx "sysmon_build_info{version=\"$version\"} 1" "$tmp/native.prom"
-curl -fsS "$base/metrics" | grep '^# TYPE hp_z4_monitor gauge$'
-if systemctl is-active --quiet hp-z4-monitor-webhook || systemctl is-enabled --quiet hp-z4-monitor-webhook; then
+curl -fsS "$base/metrics" | grep '^# TYPE linux_system_monitor gauge$'
+if systemctl is-active --quiet linux-system-monitor-webhook || systemctl is-enabled --quiet linux-system-monitor-webhook; then
     echo "Webhook unexpectedly active or enabled on an unconfigured installation."
     exit 1
 fi
@@ -132,15 +139,23 @@ curl -fsS "$base/api/status" | jq -e '
 if [[ $leg == fresh ]]; then python3 tests/webhook-lifecycle.py; fi
 if [[ $leg == upgrade ]]; then
     curl -fsS "$history_url" | jq -e --argjson ts "$history_ts" '.series["cpu.total"] | any(.[][0]; . == $ts)'
-    verify_removal hp-z4-monitor linux-system-monitor
+    sudo test -f /var/lib/linux-system-monitor-import.applied/manifest.json
+    curl -fsS "$base/api/config" | jq -e '.values.fs_warn_percent == 79'
+    activate_https
+    account_check migrated
+    verify_removal linux-system-monitor
 else
     verify_removal linux-system-monitor
 
-    # Exercise the checkout's bootstrap with job control and a real sudo TTY.
-    # The public archive supplies the package for this separate installation.
+    # Exercise the candidate bootstrap under sudo and job control. Substitute only
+    # this VM's archive, key download and pin; the tty and apt paths are unchanged.
     sudo rm -- "$source_dir/lsm-ci-candidate.list"
+    sed -e "s|\$base/apt|file:$tmp/apt|" \
+        -e "s|^curl --proto .*|cp $key_dir/lsm-ci-candidate.asc \"\$tmp/key.asc\"|" \
+        -e "s/8AD1D5E7A650B6AB1BF4AD2C9BA2D5251C1FA41D/$fingerprint/" \
+        ./install.sh > "$tmp/bootstrap.sh"
     timeout --kill-after=5s 180s script -qec \
-        'bash -mo pipefail -c "cat ./install.sh | sudo -n --preserve-env=DEBIAN_FRONTEND sh"' /dev/null
+        "bash -mo pipefail -c 'cat $tmp/bootstrap.sh | sudo -n --preserve-env=DEBIAN_FRONTEND sh'" /dev/null
     [[ $(dpkg-query -W -f='${Status}' linux-system-monitor) == "install ok installed" ]]
     grep -Eq '^Commandline: apt-get .*Dpkg::Use-Pty=0 .*DPkg::FlushSTDIN=0 .*linux-system-monitor$' /var/log/apt/history.log
 fi

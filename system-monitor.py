@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Live terminal monitor for Linux systems.
 
-SMART health and per-process GPU memory come from hp-z4-monitor-helper.service
-through /run/hp-z4-monitor; the monitor itself never uses sudo.
-See /usr/share/doc/hp-z4-monitor/README.md.
+SMART health and per-process GPU memory come from linux-system-monitor-helper.service
+through /run/linux-system-monitor; the monitor itself never uses sudo.
+See /usr/share/doc/linux-system-monitor/README.md.
 """
 
 import argparse
@@ -17,8 +17,8 @@ import time
 # Shared collectors live next to this script in system-monitor/.
 HERE = Path(__file__).resolve().parent        # the source tree (system-monitor.py may be a symlink)
 sys.path[:0] = [str(HERE), str(HERE / "system-monitor")]
-from hp_z4_monitor_collect import *  # noqa: E402,F403
-from hp_z4_monitor_collect import TopCpu, build_sources  # noqa: E402
+from linux_system_monitor_collect import *  # noqa: E402,F403
+from linux_system_monitor_collect import TopCpu, build_sources  # noqa: E402
 
 
 def scaled(value, suffix=""):

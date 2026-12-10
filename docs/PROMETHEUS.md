@@ -40,7 +40,7 @@ groups:
 
 ## Metric reference
 
-Every name below includes the `sysmon_` prefix when queried. The table shows the suffix. All are gauges except the three counters marked below. The 2.x contract preserves names, types, units and label keys. Additional families and label values can appear. Unavailable readings are omitted. Prometheus assigns job and instance labels.
+Every name below includes the `sysmon_` prefix when queried. The table shows the suffix. All are gauges except the three counters marked below. The native 2.x and 3.x endpoints use the same names, types, units and label keys. Additional families and label values can appear. Unavailable readings are omitted. Prometheus assigns job and instance labels.
 
 | Suffix | Labels | Meaning |
 | --- | --- | --- |
@@ -67,4 +67,4 @@ Every name below includes the `sysmon_` prefix when queried. The table shows the
 
 The Intel helper puts device-wide sampling in standby when the terminal and web dashboards are idle. A Prometheus scrape reads the cache without waking the helper. In healthy standby, device-wide utilization and memory readings may be absent and `sysmon_collector_up{collector="gpu_intel"}` stays 1. A stale or failed device or process helper file reports 0. For unattended Intel machines, graph process-attributed engine utilization and memory. Temperature, power and fan readings can also remain available in standby. The NVIDIA helper samples independently when supported. Collector labels include filesystems, services, addresses, top_memory, top_cpu, smart, alerts and applicable GPU collectors. A collector value describes the most recent host sample, including when host sampling stalls.
 
-To graph RAM usage as a percentage, use `100 * (1 - sysmon_memory_available_bytes / sysmon_memory_total_bytes)`. For receive throughput in bytes per second, use `rate(sysmon_network_receive_bytes_total[5m])`. Existing integrations using `metrics` continue receiving `hp_z4_monitor{series="…"}` in 2.x. [Prometheus exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/) · [Metric naming and units](https://prometheus.io/docs/practices/naming/)
+To graph RAM usage as a percentage, use `100 * (1 - sysmon_memory_available_bytes / sysmon_memory_total_bytes)`. For receive throughput in bytes per second, use `rate(sysmon_network_receive_bytes_total[5m])`. In 3.x, `metrics` exposes the series-label gauge as `linux_system_monitor{series="…"}`. Update queries that used the 2.x family name. [Prometheus exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/) · [Metric naming and units](https://prometheus.io/docs/practices/naming/)

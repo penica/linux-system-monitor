@@ -13,16 +13,16 @@ trap 'rm -rf -- "$stage"' EXIT
 mkdir "$stage/state"
 python3 -I - "$stage/state/history.sqlite3" <<'PY'
 import sqlite3,sys
-with sqlite3.connect("file:/var/lib/hp-z4-monitor-web/history.sqlite3?mode=ro", uri=True) as src, sqlite3.connect(sys.argv[1]) as dst:
+with sqlite3.connect("file:/var/lib/linux-system-monitor-web/history.sqlite3?mode=ro", uri=True) as src, sqlite3.connect(sys.argv[1]) as dst:
     src.backup(dst)
     dst.execute("PRAGMA journal_mode=DELETE")
     if dst.execute("PRAGMA integrity_check").fetchall() != [('ok',)]:
         raise SystemExit('SQLite backup verification failed')
 PY
-for file in /var/lib/hp-z4-monitor/smart-baseline.json /var/lib/hp-z4-monitor-alerts/alerts.json /etc/hp-z4-monitor/thresholds.json; do
+for file in /var/lib/linux-system-monitor/smart-baseline.json /var/lib/linux-system-monitor-alerts/alerts.json /etc/linux-system-monitor-thresholds/thresholds.json; do
     if [[ -f $file && ! -L $file ]]; then cp -p "$file" "$stage/state/"; fi
 done
-cp -a /etc/hp-z4-monitor-system "$stage/state/"
+cp -a /etc/linux-system-monitor-system "$stage/state/"
 dpkg-query -W linux-system-monitor > "$stage/state/package-version"
 tar -C "$stage" -czf "$stage/state.tar.gz" state
 digest=$(sha256sum "$stage/state.tar.gz" | cut -d' ' -f1)

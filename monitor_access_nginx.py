@@ -9,12 +9,12 @@ import shutil
 from monitor_access_common import active, atomic, command, digest, matches, require
 
 CONF = Path("/etc/nginx")
-LOC = CONF / "hp-z4-monitor-managed.locations"
-SITE = CONF / "hp-z4-monitor-managed.site"
+LOC = CONF / "linux-system-monitor-managed.locations"
+SITE = CONF / "linux-system-monitor-managed.site"
 SITE_MARK = (
-    "\n    # hp-z4-monitor managed site\n    include /etc/nginx/hp-z4-monitor-managed.site;\n"
+    "\n    # linux-system-monitor managed site\n    include /etc/nginx/linux-system-monitor-managed.site;\n"
 )
-MARK = "\n    # hp-z4-monitor managed access\n    include /etc/nginx/hp-z4-monitor-managed.locations;\n"
+MARK = "\n    # linux-system-monitor managed access\n    include /etc/nginx/linux-system-monitor-managed.locations;\n"
 TOKEN = re.compile(
     r"""\s+|\#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};]|(?:\\.|\$\{[^}]*\}|[^\s{};\#"'])+"""
 )
@@ -105,7 +105,7 @@ def location(path, nets):
     redirect = f"location = {stem} {{ return 308 {path}; }}\n" if stem else ""
     return (
         redirect + f"location ^~ {path} {{\n{policy}\n    deny all;\n"
-        '    proxy_set_header X-HPZ4-Proxy managed;\n    proxy_set_header X-Monitor-Write "";\n'
+        '    proxy_set_header X-Monitor-Proxy managed;\n    proxy_set_header X-Monitor-Write "";\n'
         '    proxy_set_header X-Remote-User "";\n    proxy_set_header Authorization $http_authorization;\n'
         "    proxy_http_version 1.1;\n    proxy_pass http://127.0.0.1:8098/;\n}\n"
     )

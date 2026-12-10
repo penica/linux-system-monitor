@@ -1,17 +1,17 @@
 [Unit]
 Description=Linux system monitor telemetry (SMART and GPU process memory)
-Documentation=file:///usr/share/doc/hp-z4-monitor/README.md
+Documentation=file:///usr/share/doc/linux-system-monitor/README.md
 After=local-fs.target
-OnFailure=hp-z4-monitor-notify@%n.service
+OnFailure=linux-system-monitor-notify@%n.service
 StartLimitIntervalSec=600
 StartLimitBurst=5
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -I /usr/lib/hp-z4-monitor/hp-z4-monitor-helper.py
-RuntimeDirectory=hp-z4-monitor
+ExecStart=/usr/bin/python3 -I /usr/lib/linux-system-monitor/linux-system-monitor-helper.py
+RuntimeDirectory=linux-system-monitor
 RuntimeDirectoryMode=0755
-StateDirectory=hp-z4-monitor
+StateDirectory=linux-system-monitor
 StateDirectoryMode=0700
 UMask=0022
 Restart=on-failure

@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 . /usr/share/debconf/confmodule
-setup=/usr/sbin/hp-z4-monitor-web-setup
-prefix=hp-z4-monitor
+setup=/usr/sbin/linux-system-monitor-setup
+prefix=linux-system-monitor
 ask() {
     db_input critical "$prefix/$1" || true
     db_go

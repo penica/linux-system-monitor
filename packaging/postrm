@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ "$1" = purge ]; then
-    for unit in hp-z4-monitor-webhook.service hp-z4-monitor-access.timer hp-z4-monitor-helper.service hp-z4-monitor-alerts.service hp-z4-monitor-web.service hp-z4-monitor-backup.timer; do
+    for unit in linux-system-monitor-webhook.service linux-system-monitor-access.timer linux-system-monitor-helper.service linux-system-monitor-alerts.service linux-system-monitor-web.service linux-system-monitor-backup.timer; do
         deb-systemd-helper purge "$unit" >/dev/null
     done
     if [ -e /usr/share/debconf/confmodule ]; then
@@ -11,15 +11,15 @@ if [ "$1" = purge ]; then
     fi
     rm -f /etc/linux-system-monitor/webhook.json /etc/linux-system-monitor/webhook.enabled /etc/linux-system-monitor/webhook.applied /etc/linux-system-monitor/.webhook.lock
     rmdir --ignore-fail-on-non-empty /etc/linux-system-monitor 2>/dev/null || true
-    rm -rf -- /var/lib/hp-z4-monitor-webhook /run/hp-z4-monitor-webhook
-    access=/var/lib/hp-z4-monitor-access
+    rm -rf -- /var/lib/linux-system-monitor-webhook /run/linux-system-monitor-webhook
+    access=/var/lib/linux-system-monitor-access
     if [ ! -e "$access/applied.json" ]; then
         rm -f "$access/desired.json" "$access/status.json" "$access/lock"
         rmdir --ignore-fail-on-non-empty "$access" 2>/dev/null || true
     fi
-    rm -f /etc/hp-z4-monitor-system/web-endpoint.json
+    rm -f /etc/linux-system-monitor-system/web-endpoint.json
     for name in write-header.conf write.secret; do
-        file=/etc/hp-z4-monitor-web/$name
+        file=/etc/linux-system-monitor-web/$name
         if [ -e "$file" ]; then unlink "$file"; fi
     done
 fi

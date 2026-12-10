@@ -7,13 +7,13 @@ The web service runs unprivileged on loopback. Managed HTTPS uses an administrat
 
 The piped bootstrap uses the controlling terminal for package prompts when available and leaves terminal input to package prompts by disabling APT’s nested terminal and input flush for those installs. Exercise this path with sudo and a real terminal as part of lifecycle CI.
 
-Run the checks in CONTRIBUTING.md before release. Both package lifecycle jobs must pass before publishing. Publish the tested .deb and SHA256SUMS as GitHub Release assets. Keep the public README, operations guide and code description current.
+Run the checks in CONTRIBUTING.md before release. All package lifecycle jobs must pass before publishing. Publish the tested .deb and SHA256SUMS as GitHub Release assets. Keep the public README, operations guide and code description current.
 
 Use the coder pane for integration and releases, the designer pane for assigned UI work, and the planner pane for advice on the roadmap and future features. Record inter-pane requests and replies in the private coordination log. Keep the public changelog, dashboard version and API documentation aligned with the release.
 
 For expansion requests, consult the planning-only pane, record the agreed scope and acceptance criteria, then implement and verify the feature in the same assignment.
 
-Preserve the legacy /metrics output. Native Prometheus family names, units, types and label keys are public 2.x contracts. Check the scrape fixtures with promtool.
+Use linux-system-monitor for installed files, users, services and documentation. Use linux_system_monitor for the series-label metric and preserve the sysmon_* families. Keep the signed v3 suite independent of the 2.x stable index. Reject direct cross-major upgrades, verify cold transfer and preserve root ownership of webhook configuration. Check the scrape fixtures with promtool.
 
 Webhook producers and email are independent. Keep destination credentials with the dedicated sender. Preserve event IDs across retries, confirmation and resolution semantics, and the public payload and redacted status contracts. Exercise deliveries only against local receivers during automated tests.
 

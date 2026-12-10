@@ -1,4 +1,4 @@
-"""Unit tests for the HP Z4 monitor logic that matters most.
+"""Unit tests for the Linux system monitor logic that matters most.
 
 Run from the source directory:  python3 -I -m unittest discover -s tests -v
 (install.sh runs them before installing anything.)
@@ -16,7 +16,7 @@ SOURCE = Path(__file__).resolve().parent.parent
 os.environ["COLLECT_PATH"] = str(SOURCE)
 sys.path.insert(0, str(SOURCE))
 
-import hp_z4_monitor_collect as collect  # noqa: E402
+import linux_system_monitor_collect as collect  # noqa: E402
 
 
 def load(filename, name):
@@ -26,9 +26,9 @@ def load(filename, name):
     return module
 
 
-alerts = load("hp-z4-monitor-alerts.py", "alerts")
-helper = load("hp-z4-monitor-helper.py", "helper")
-web = load("hp-z4-monitor-web.py", "web")
+alerts = load("linux-system-monitor-alerts.py", "alerts")
+helper = load("linux-system-monitor-helper.py", "helper")
+web = load("linux-system-monitor-web.py", "web")
 
 
 def local(*parts):

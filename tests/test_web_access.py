@@ -24,30 +24,30 @@ class HTTPSAccess(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises((common.SetupError, ValueError)):
                 common.url_parts(url)
         self.assertEqual(
-            common.url_parts("https://HP-Z420.example.test:443/tools/monitor"),
-            ("hp-z420.example.test", "/tools/monitor/"),
+            common.url_parts("https://SERVER.example.test:443/tools/monitor"),
+            ("server.example.test", "/tools/monitor/"),
         )
 
     def test_wildcard_one_label_only(self):
         for domain, expected in [
-            ("hp-z420.example.test", True),
+            ("server.example.test", True),
             ("example.test", False),
-            ("x.hp-z420.example.test", False),
+            ("x.server.example.test", False),
             ("x.badexample.test", False),
         ]:
             self.assertEqual(common.matches("*.example.test", domain), expected)
 
     def test_suggest_from_sibling_site(self):
-        with patch("socket.gethostname", return_value="hp-z420"), patch(
-            "socket.getfqdn", return_value="hp-z420"
+        with patch("socket.gethostname", return_value="server"), patch(
+            "socket.getfqdn", return_value="server"
         ):
             self.assertEqual(
-                common.suggested(["app.hp-z420.example.org"]), "https://hp-z420.example.org/monitor/"
+                common.suggested(["app.server.example.org"]), "https://server.example.org/monitor/"
             )
 
     def test_caddy_ownership(self):
         plan = {
-            "host": "hp-z420.example.test",
+            "host": "server.example.test",
             "path": "/monitor/",
             "networks": common.networks("10.0.0.0/8"),
         }
@@ -67,7 +67,7 @@ class HTTPSAccess(unittest.TestCase):
     def test_nginx_header_and_restricted_networks(self):
         text = nginx.location("/tools/monitor/", common.networks("192.0.2.0/24"))
         self.assertIn("deny all;", text)
-        self.assertIn("proxy_set_header X-HPZ4-Proxy managed;", text)
+        self.assertIn("proxy_set_header X-Monitor-Proxy managed;", text)
         self.assertIn("allow 192.0.2.0/24;", text)
         self.assertNotIn("allow all;", text)
         self.assertEqual(nginx.parse(text)[0].args, ["location", "=", "/tools/monitor"])

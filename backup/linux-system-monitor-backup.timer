@@ -1,4 +1,4 @@
-# Installed as /etc/systemd/system/hp-z4-monitor-backup.timer
+# Installed as /etc/systemd/system/linux-system-monitor-backup.timer
 [Unit]
 Description=Daily Linux system monitor backup
 

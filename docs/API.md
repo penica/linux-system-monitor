@@ -1,6 +1,8 @@
 # HTTP API
 
-Use the full configured HTTPS base URL including its path and trailing slash. The OpenAPI 3.1 contract is available at `openapi.json` relative to that URL. The local loopback origin exposes telemetry for local users. The managed HTTPS route enforces the configured client networks and requires a session or read-only token for telemetry.
+A local-only installation serves the read API on loopback. Once a managed HTTPS endpoint exists, the backend requires a signed-in session or a read-only bearer token on both the proxy and loopback paths. `GET api/version` remains public.
+
+Use the full configured HTTPS base URL including its path and trailing slash. The OpenAPI 3.1 contract is available at `openapi.json` relative to that URL. The managed HTTPS route also enforces the configured client networks.
 
 Create a token in **Settings → Manage sign-in, passkeys and API tokens**. Copy its value once and store it as a secret. Revoking the token takes effect on its next request. To query from an interactive Bash terminal without putting the secret in shell history or the curl process arguments:
 
@@ -13,7 +15,7 @@ unset MONITOR_TOKEN
 
 | Request | Response |
 | --- | --- |
-| GET `api/version` | Public application version. Example: `{"version":"2.3.1"}`. |
+| GET `api/version` | Public application version. Example: `{"version":"3.0.0"}`. |
 | GET `api/status` | Live snapshot including host, epoch time, CPU, memory, GPUs, filesystems, disks, cooling, services and alerts. During startup it can return `{"starting":true}`. Missing sensor readings can be null. |
 | GET `api/series` | Map of series names to current numeric readings. Use the returned names for history. |
 | GET `api/history?series=cpu.total,mem.used&range=3600` | Fields `start`, `end`, `step`, `tier` and `series`. Each series contains triples of Unix time in seconds, average and maximum. Unknown series are empty. Up to 24 series per call, at most 600 target buckets per series. |

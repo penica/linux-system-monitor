@@ -10,10 +10,10 @@ import sqlite3
 import time
 import uuid
 
-DATABASE = Path("/var/lib/hp-z4-monitor-webhook/queue.sqlite3")
+DATABASE = Path("/var/lib/linux-system-monitor-webhook/queue.sqlite3")
 CONFIG = Path("/etc/linux-system-monitor/webhook.json")
 ENABLED = CONFIG.with_name("webhook.enabled")
-STATUS = Path("/run/hp-z4-monitor-webhook/status.json")
+STATUS = Path("/run/linux-system-monitor-webhook/status.json")
 VERSION = (Path(__file__).resolve().parent / "VERSION").read_text().strip()
 LIMIT = 200
 MAX_AGE = 86400

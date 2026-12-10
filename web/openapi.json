@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Linux System Monitor",
-    "version": "2.3.1",
+    "version": "3.0.0",
     "license": {
       "name": "Apache-2.0",
       "identifier": "Apache-2.0"
@@ -2346,7 +2346,7 @@
       "session": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "__Secure-hpz4-session"
+        "name": "__Secure-lsm-session"
       }
     },
     "schemas": {

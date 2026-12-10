@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import hp_z4_monitor_nvidia as nv
-import hp_z4_monitor_collect as collect
+import linux_system_monitor_nvidia as nv
+import linux_system_monitor_collect as collect
 from test_monitor import alerts
 
 GPUS = (

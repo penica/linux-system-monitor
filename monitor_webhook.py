@@ -27,8 +27,8 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import monitor_hook_queue as queue
 
-UNIT = "hp-z4-monitor-webhook.service"
-IDENTITY = "hp-z4-monitor-hook"
+UNIT = "linux-system-monitor-webhook.service"
+IDENTITY = "linux-system-monitor-hook"
 APPLIED = queue.CONFIG.with_name("webhook.applied")
 MAX_DELAY = 1800
 

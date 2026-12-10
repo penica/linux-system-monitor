@@ -10,7 +10,7 @@ On Ubuntu 26.04 install git, python3, python3-fido2, python3-dnspython, dpkg-dev
 ./install.sh --check
 node --check web/app.js
 node --check web/account.js
-bash -n backup/hp-z4-monitor-backup.sh
+bash -n backup/linux-system-monitor-backup.sh
 ```
 
 Rehearse lifecycle or HTTPS changes on a disposable systemd machine. Exercise a first install, an upgrade, both proxy types where affected, loss and restoration of the route, and removal. For account changes test a fresh browser session, passkey enrollment and login, revocation and last-method protection.
@@ -19,7 +19,7 @@ The scrape tests run `promtool check metrics` on CPU-only, Intel, mixed-GPU and 
 
 ## Package lifecycle CI
 
-Every pull request, push to main and release tag runs two independent jobs on fresh GitHub-hosted Ubuntu 26.04 systemd VMs. The fresh job installs, starts, removes and purges the candidate. The upgrade job starts from the highest strictly older package in the signed public archive, installs the transition package, verifies an existing history point after upgrade, and checks the same removal contracts. When a PR keeps the current version, the baseline is the release before that version. Each job tests the exact package artifacts using a local APT archive and a disposable signing key. After purge, the fresh job also runs the checkout’s piped bootstrap under sudo in a terminal and verifies installation from the public signed archive. Both jobs must pass for publication. The release key is used only in the publishing job.
+Package CI exercises the fresh 3.x installation and a cold transfer from the public 2.3.1 Debian package on Ubuntu 26.04 systemd VMs. It checks refusal of a direct major upgrade, preservation of a historical sample, password login and an existing API token on both HTTPS proxies, single-package downloads, removal and purge, and piped bootstrap under sudo. Candidate packages use a local signed APT archive and a disposable key. The fresh, Nginx transfer and Caddy transfer jobs must pass for release. The v3 publisher indexes its dedicated pool and leaves the existing stable suite available.
 
 ## Releases
 
