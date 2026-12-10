@@ -103,7 +103,12 @@ def render(status, version, now, interval):
 
     if now - status["time"] <= MAX_SAMPLE_AGE:
         add("uptime_seconds", "Host uptime in seconds.", status.get("uptime"))
-        fields(status.get("cpu", {}), CPU_FIELDS)
+        cpu = status.get("cpu", {})
+        fields(cpu, CPU_FIELDS)
+        for package in cpu.get("packages", []):
+            description = "CPU temperature by device and kind. AMD control is the fan-control scale."
+            for kind, value in ((package["kind"], package["temp"]), ("control", package["control_temp"])):
+                add("cpu_temperature_celsius", description, value, {"package": package["id"], "kind": kind})
         fields(status.get("memory", {}), MEMORY_FIELDS)
         for minutes, value in zip((1, 5, 15), status.get("load", [])):
             add(f"load{minutes}", f"System load average over {minutes} minutes.", value)

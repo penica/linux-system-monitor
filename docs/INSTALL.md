@@ -15,11 +15,11 @@ To review it first, download the script with `curl -fsSLo install-monitor.sh htt
 For a standalone installation:
 
 ```sh
-release=https://github.com/penica/linux-system-monitor/releases/download/v2.2.0
-curl -fLO "$release/linux-system-monitor_2.2.0-1_all.deb"
+release=https://github.com/penica/linux-system-monitor/releases/download/v2.3.0
+curl -fLO "$release/linux-system-monitor_2.3.0-1_all.deb"
 curl -fLO "$release/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./linux-system-monitor_2.2.0-1_all.deb
+sudo apt install ./linux-system-monitor_2.3.0-1_all.deb
 ```
 
 The checksum list covers both the primary package and the legacy transition package. For an offline upgrade from 1.1, download the matching hp-z4-monitor transition .deb as well, verify both files and pass both paths to apt install. Enroll the signed repository for ongoing updates, then use `sudo apt update && sudo apt upgrade`. Normal system update scheduling controls when an upgrade is installed. No separate updater daemon is required.
@@ -90,3 +90,7 @@ To remove only the HTTPS route select **No** in `sudo dpkg-reconfigure linux-sys
 The production package is `linux-system-monitor`. A small transitional `hp-z4-monitor` package lets APT move existing machines to the new package. Managed upgrades keep the existing systemd unit names, loopback port, configuration and data paths. Use `linux-system-monitor` and `sudo linux-system-monitor-setup status` on any machine. The original command names remain available.
 
 On a dedicated host-network Docker Caddy, existing PEMs outside the container must be supplied through an appropriate read-only mount for **files** mode. For **cloudflare-dns**, the provisioner can stream the validated pair into a private, package-owned directory in the container’s /data volume. Cloudflare credentials stay on the host. Certbot DNS renewal keeps an independent executable hook at /var/lib/hp-z4-monitor-acme/dns-hook. To retire that certificate, review the lineage with `sudo certbot certificates`; remove the corresponding renewal and credentials only after confirming all consumers have moved.
+
+## CPU temperature setup
+
+The monitor discovers Linux `coretemp` (Intel) and `k10temp` (AMD) sensors automatically. Check the CPU view after installation. On an AMD host with only a Tctl reading, Settings provides an optional separate Tctl alert threshold, in °C on the fan-control scale. Zero disables it. Virtual machines may expose no CPU sensor. [Sensor selection and API fields](API.md#cpu-temperature-readings)

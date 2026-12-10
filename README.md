@@ -2,6 +2,8 @@
 
 A terminal and web dashboard for Linux servers and workstations across a fleet. Each machine hosts its own dashboard. Monitor CPU, memory, processes, disks, network interfaces, systemd services, Intel Xe GPUs and NVIDIA GPUs. The dashboard keeps historical measurements and can send alerts through a local mail server or an optional webhook.
 
+The CPU view includes every Intel `coretemp` package and AMD `k10temp` device. It identifies the hottest measured package or die and displays AMD fan-control readings separately. [CPU temperature fields and alerts](docs/API.md#cpu-temperature-readings)
+
 ## Install on Ubuntu 26.04 LTS
 
 On amd64 or arm64, run the following command on the workstation. It installs the project’s scoped APT signing key and repository, then starts the package installer.

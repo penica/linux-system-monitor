@@ -52,6 +52,7 @@ class NvidiaTests(unittest.TestCase):
 
     def test_thermal_alert_uses_device_identity(self):
         with patch.object(alerts, "nvidia_status", return_value=(self.sample()["devices"],None)), \
+             patch.object(alerts, "cpu_temperatures", return_value={"temp_kind": None, "pkg_temp": None}), \
              patch.object(alerts, "hwmon_by_name", return_value=[]):
             found=alerts.temperature_problems(collect.load_thresholds())
         self.assertEqual(set(found), {"temp:GPU-b"})
